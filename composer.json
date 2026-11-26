@@ -11,7 +11,9 @@
         }
     ],
     "minimum-stability": "dev",
-    "require": {},
+    "require": {
+        "backpack/report-operation": "dev-main"
+    },
     "require-dev": {
     },
     "autoload": {

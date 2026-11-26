@@ -43,6 +43,7 @@ class GoogleApiSettingSeeder extends Seeder
                     'name' => 'value',
                     'type' => 'text',
                     'label' => 'Google Analytics ID',
+                    'hint' => 'Note: This analytics id will be used to send analytics data.',
                 ],
             ],
             [
@@ -53,6 +54,7 @@ class GoogleApiSettingSeeder extends Seeder
                     'name' => 'value',
                     'type' => 'text',
                     'label' => 'Google Tag Manager ID',
+                    'hint' => 'Note: This tag manager id will be used to initiate google tag manager.',
                 ],
             ],
             [
@@ -63,8 +65,32 @@ class GoogleApiSettingSeeder extends Seeder
                     'name' => 'value',
                     'type' => 'url',
                     'label' => 'Google Analytics URL',
+                    'hint' => 'Note: This url from Google analytics dashboard code snippet.'
                 ],
             ],
+            [
+                'option' => 'google_analytics_client_id',
+                'value' => null,
+                'type' => 'string',
+                'field' => [
+                    'name' => 'value',
+                    'type' => 'text',
+                    'label' => 'Google Analytics OAuth Client ID',
+                    'hint' => 'Note: This credentials is used to access analytics reports'
+                ],
+            ],
+            [
+                'option' => 'google_analytics_client_secret',
+                'value' => null,
+                'type' => 'string',
+                'field' => [
+                    'name' => 'value',
+                    'type' => 'text',
+                    'label' => 'Google Analytics OAuth Client Secret',
+                    'hint' => 'Note: This credentials is used to access analytics reports'
+                ],
+            ],
+
         ];
     }
 }

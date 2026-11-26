@@ -339,6 +339,30 @@ trait HasBackendMenu
 
         $sidebar->group('CMS');
 
+        $sidebar->group('SEO Analytics')
+            ->icon('la la-globe')
+            ->canAny(['google-analytics.list'])
+        ->items(function ($seo) {
+            $seo->item('Product Analytics')
+                ->icon('las la-history')
+                ->can('product-analytics.list')
+                ->url(backpack_url('product-analytics'));
+
+            $seo->item('Google Analytics')
+                ->icon('la la-google')
+                ->if(fn() => !empty(config('amplify.google.google_analytics_client_id'))
+                    && !empty(config('amplify.google.google_analytics_client_id')))
+                ->can('google-analytics.list')
+                ->url(backpack_url('google-analytics'));
+
+            $seo->item('Google Analytics')
+                ->icon('la la-google')
+                ->if(fn() => !empty(config('amplify.google.google_analytics_client_id'))
+                    && !empty(config('amplify.google.google_analytics_client_id')))
+                ->can('google-analytics.list')
+                ->url(backpack_url('google-analytics'));
+        });
+
         $sidebar->group('Help Desk')
             ->icon('las la-ticket-alt')
             ->canAny('ticket.list', 'ticket-department.list')
@@ -387,11 +411,6 @@ trait HasBackendMenu
                     ->icon('las la-user-friends')
                     ->can('subscriber.list')
                     ->url(backpack_url('subscriber'));
-
-                $marketing->item('Product Analytics')
-                    ->icon('las la-history')
-                    ->can('product-analytics.list')
-                    ->url(backpack_url('product-analytics'));
             });
 
         $sidebar->group('Settings')

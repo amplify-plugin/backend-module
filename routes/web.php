@@ -71,6 +71,7 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     Route::crud('subscriber', 'SubscriberCrudController');
     Route::crud('campaign', 'CampaignCrudController');
     Route::crud('product-analytics', 'ProductAnalyticsCrudController');
+    Route::crud('google-analytics', 'GoogleAnalyticsCrudController');
 
     Route::crud('email', 'EmailCrudController');
     Route::crud('shipping', 'ShippingCrudController');

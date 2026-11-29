@@ -161,7 +161,7 @@
                     let paginate = false;
 
                     if (data.products) {
-                        paginate = data.next_page_url !== null;
+                        paginate = data.products.itemDescription.pageCount > data.products.itemDescription.currentPage;
                         data = data.products.items;
                     }
 

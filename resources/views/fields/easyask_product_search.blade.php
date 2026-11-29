@@ -99,7 +99,7 @@
     <script>
     function bpFieldInitEasyAskProductSearchElement(element) {
         var form = element.closest('form');
-        var catPath = '{{ \Amplify\System\Sayt\Facade\Sayt::getDefaultCatPath() }}/-';
+        var catPath = '{!! \Amplify\System\Sayt\Facade\Sayt::getDefaultCatPath() !!}/-';
         var $placeholder = element.attr('data-placeholder');
         var $minimumInputLength = element.attr('data-minimum-input-length');
         var $dataSource = element.attr('data-data-source');

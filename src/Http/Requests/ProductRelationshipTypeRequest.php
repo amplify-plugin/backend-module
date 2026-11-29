@@ -27,6 +27,8 @@ class ProductRelationshipTypeRequest extends FormRequest
         return [
             'code' => 'required|string|max:255|unique:product_relationship_types,code,'.request('id').',id',
             'name' => 'required|string|max:255',
+            'enabled' => 'boolean',
+            'bidirectional' => 'boolean'
         ];
     }
 

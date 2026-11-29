@@ -25,7 +25,8 @@ class ProductRelationshipTypeRequest extends FormRequest
     public function rules()
     {
         return [
-            // 'name' => 'required|min:5|max:255'
+            'code' => 'required|string|max:255|unique:product_relationship_types,code,'.request('id').',id',
+            'name' => 'required|string|max:255',
         ];
     }
 

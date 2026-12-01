@@ -516,7 +516,7 @@ class CustomerOrderController extends Controller
     public function submitPendingOrder(Request $request, $order_id)
     {
         $customerDetails = ErpApi::getCustomerDetail();
-        $request->validate(['card_token' => $customerDetails->CreditCardOnly == 'Y' ? 'required' : 'nullable']);
+        $request->validate(['card_token' => credit_card_only_customer() ? 'required' : 'nullable']);
 
         $customerOrder = CustomerOrder::where('contact_id', customer(true)->id)
             ->where('order_status', 'Pending')

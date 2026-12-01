@@ -41,7 +41,7 @@ class CustomerOrderRequest extends FormRequest
 
             'shipping_number' => 'required_unless:address_name,TEMP',
 
-            'card_token' => $customerDetails->CreditCardOnly == 'Y' && ! request('is_under_order_rule', false) ? 'required' : 'nullable',
+            'card_token' => credit_card_only_customer() && ! request('is_under_order_rule', false) ? 'required' : 'nullable',
         ];
     }
 }

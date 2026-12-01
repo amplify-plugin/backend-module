@@ -680,7 +680,7 @@ trait ProductTrait
 
         $options = [
             'return_skus' => request('returnSKUS', false),
-            'per_page' => request('resultsPerPage',  15),
+            'per_page' => request('resultsPerPage',  request('per_page', 15)),
             'page' => request('currentPage', request('page')) == 1 ? null : request('currentPage', request('page')),
             'q' => $query
         ];

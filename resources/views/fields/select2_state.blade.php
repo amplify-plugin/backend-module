@@ -25,34 +25,21 @@
 
     $item = null;
 
+    // iso2 codes are reused across countries (eg. OH is Ohio/US and
+    // Omaheke Region/NA), so the preselected state must be scoped to the
+    // country exactly like the state-by-country-code fetch endpoint is.
+    $countryCode = old('country_code') ?? ($crud->entry?->country_code ?? null);
+
     if (is_object($old_value)) {
         $item = $old_value;
     } elseif ($old_value) {
-        if (isset($field['entity']) && $crud->entry) {
-            $related = $crud->entry->{$field['entity']};
+        $query = $connected_entity->where($connected_entity_key_name, $old_value);
 
-            if ($related && $related->{$connected_entity_key_name} === $old_value) {
-                $item = $related;
-            }
+        if (! empty($countryCode)) {
+            $query->whereHas('country', fn ($query) => $query->where('iso2', $countryCode));
         }
 
-        if (! $item) {
-            $item = $connected_entity->where($connected_entity_key_name, $old_value)->first();
-
-            if (! $item && isset($field['dependencies'])) {
-                $query = $connected_entity->where($connected_entity_key_name, $old_value);
-
-                foreach (Arr::wrap($field['dependencies']) as $dependency) {
-                    $dependencyValue = old($dependency) ?? ($crud->entry?->{$dependency} ?? null);
-
-                    if ($dependencyValue) {
-                        $query->where($dependency, $dependencyValue);
-                    }
-                }
-
-                $item = $query->first();
-            }
-        }
+        $item = $query->first();
     }
 @endphp
 

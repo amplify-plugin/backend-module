@@ -299,10 +299,13 @@ class CustomerCrudController extends BackpackCustomCrudController
                 'minimum_input_length' => 0,
                 'dependencies' => ['country_code'],
                 'tab' => 'Billing',
+                // No "entity": customers.state stores the iso2 code, not the
+                // state id, so this must not be treated as a BelongsTo field.
+                // Backpack 7 verifies BelongsTo submits against the related
+                // model primary keys and would reject the iso2 value.
                 'name' => 'state',
                 'type' => 'select2_state',
                 'view_namespace' => 'backend::fields',
-                'entity' => 'billingState',
                 'label' => 'State',
                 'wrapper' => [
                     'class' => 'form-group col-md-6',

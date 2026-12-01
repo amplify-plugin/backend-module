@@ -177,7 +177,8 @@ class CustomerAddressCrudController extends BackpackCustomCrudController
                 'name' => 'state',
                 'type' => 'select2_state',
                 'view_namespace' => 'backend::fields',
-                'entity' => 'stateModel',
+                // No "entity" - same reason as in CustomerCrudController:
+                // state stores iso2, not the related model primary key.
                 'label' => 'State',
                 'wrapper' => [
                     'class' => 'form-group col-md-6',

@@ -27,7 +27,7 @@
                                 v-model="importJob.import_definition_id"
                                 :disabled="method === 'put'"
                                 :class="{ 'is-invalid': validationErrors.import_definition_id }"
-                                class="form-control select2_field select2-hidden-accessible"
+                                class="form-control  custom-select"
                             >
                                 <option
                                     v-for="(importDefinition, index) in importDefinitions"
@@ -52,7 +52,7 @@
                                 v-model="importJob.locale"
                                 :disabled="method === 'put'"
                                 :class="{ 'is-invalid': validationErrors.locale }"
-                                class="form-control select2_field select2-hidden-accessible"
+                                class="form-control  custom-select"
                             >
                                 <option v-for="(locales, index) in availableLocales" :key="index" :value="index">
                                     {{ locales }}

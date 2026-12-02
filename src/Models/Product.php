@@ -810,6 +810,14 @@ class Product extends Model implements ContractsAuditable
         return $this->product_code.' - '.$this->product_name;
     }
 
+    public function getCodeNameAttribute(): string
+    {
+        $code = trim((string) $this->product_code);
+        $name = trim((string) $this->product_name);
+
+        return $code !== '' ? $code.' | '.$name : $name;
+    }
+
     public function getAvailabilityAttribute(): ProductAvailabilityEnum
     {
         $code = trim($this->flags['availability'] ?? 'A');

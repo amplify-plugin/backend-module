@@ -48,6 +48,10 @@ class ProductRelationCrudController extends BackpackCustomCrudController
      */
     protected function setupListOperation()
     {
+        CRUD::removeButton('update');
+        CRUD::removeButton('delete');
+        CRUD::addButton('line', 'row_actions', 'view', 'backend::buttons.row-actions');
+
         CRUD::column('id');
         CRUD::addColumns([
             [
@@ -55,7 +59,8 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'label' => 'Product',
                 'type' => 'relationship',
                 'entity' => 'product',
-                'attribute' => 'product_name',
+                'attribute' => 'code_name',
+                'limit' => 70,
                 'model' => Product::class,
             ],
             [
@@ -71,11 +76,12 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'label' => 'Related Product',
                 'type' => 'relationship',
                 'entity' => 'relatedProduct',
-                'attribute' => 'product_name',
+                'attribute' => 'code_name',
+                'limit' => 70,
                 'model' => Product::class,
             ],
         ]);
-        CRUD::column('updated_at')->type('datetime')->label('Updated');
+        CRUD::column('updated_at')->type('datetime')->label('Updated')->orderable(true);
     }
 
     /**

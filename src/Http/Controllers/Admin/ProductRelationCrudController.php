@@ -10,7 +10,6 @@ use Amplify\System\Backend\Models\ProductRelationshipType;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
-use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
@@ -35,7 +34,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
     public function setup()
     {
         CRUD::setModel(ProductRelation::class);
-        CRUD::setRoute(config('backpack.base.route_prefix').'/product-relation');
+        CRUD::setRoute(config('backpack.base.route_prefix') . '/product-relation');
         CRUD::setEntityNameStrings('product-relation', 'product relations');
     }
 
@@ -48,9 +47,21 @@ class ProductRelationCrudController extends BackpackCustomCrudController
      */
     protected function setupListOperation()
     {
-        CRUD::removeButton('update');
-        CRUD::removeButton('delete');
-        CRUD::addButton('line', 'row_actions', 'view', 'backend::buttons.row-actions');
+        CRUD::addBaseClause('with', [
+            'product',
+            'productRelationType',
+            'relatedProduct',
+        ]);
+
+        CRUD::addFilter(
+            ['name' => 'relation_type', 'type' => 'select2_multiple', 'label' => 'Relation Type'],
+            ProductRelationshipType::all()->pluck('display_name', 'id')->toArray(),
+            function ($value) {
+                $this->crud->addClause('whereIn',
+                    'product_relationship_type_id', json_decode($value, true)
+                );
+            }
+        );
 
         CRUD::column('id');
         CRUD::addColumns([
@@ -59,7 +70,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'label' => 'Product',
                 'type' => 'relationship',
                 'entity' => 'product',
-                'attribute' => 'code_name',
+                'attribute' => 'display_name',
                 'limit' => 70,
                 'model' => Product::class,
                 'searchLogic' => $this->searchProductColumn('product'),
@@ -78,7 +89,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'label' => 'Related Product',
                 'type' => 'relationship',
                 'entity' => 'relatedProduct',
-                'attribute' => 'code_name',
+                'attribute' => 'display_name',
                 'limit' => 70,
                 'model' => Product::class,
                 'searchLogic' => $this->searchProductColumn('relatedProduct'),
@@ -150,8 +161,8 @@ class ProductRelationCrudController extends BackpackCustomCrudController
             $operator = config('backpack.operations.list.searchOperator', 'like');
 
             $query->orWhereHas($relation, function ($product) use ($searchTerm, $operator) {
-                $product->where('product_code', $operator, '%'.$searchTerm.'%')
-                    ->orWhere('product_name', $operator, '%'.$searchTerm.'%');
+                $product->where('product_code', $operator, '%' . $searchTerm . '%')
+                    ->orWhere('product_name', $operator, '%' . $searchTerm . '%');
             });
         };
     }

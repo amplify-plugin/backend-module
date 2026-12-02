@@ -62,6 +62,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'attribute' => 'code_name',
                 'limit' => 70,
                 'model' => Product::class,
+                'searchLogic' => $this->searchProductColumn('product'),
             ],
             [
                 'name' => 'product_relationship_type_id',
@@ -70,6 +71,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'entity' => 'productRelationType',
                 'attribute' => 'name',
                 'model' => ProductRelationshipType::class,
+                'searchLogic' => 'select',
             ],
             [
                 'name' => 'related_product_id',
@@ -79,6 +81,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'attribute' => 'code_name',
                 'limit' => 70,
                 'model' => Product::class,
+                'searchLogic' => $this->searchProductColumn('relatedProduct'),
             ],
         ]);
         CRUD::column('updated_at')->type('datetime')->label('Updated')->orderable(true);
@@ -139,5 +142,17 @@ class ProductRelationCrudController extends BackpackCustomCrudController
     protected function setupUpdateOperation()
     {
         $this->setupCreateOperation();
+    }
+
+    private function searchProductColumn(string $relation): \Closure
+    {
+        return function ($query, $column, $searchTerm) use ($relation) {
+            $operator = config('backpack.operations.list.searchOperator', 'like');
+
+            $query->orWhereHas($relation, function ($product) use ($searchTerm, $operator) {
+                $product->where('product_code', $operator, '%'.$searchTerm.'%')
+                    ->orWhere('product_name', $operator, '%'.$searchTerm.'%');
+            });
+        };
     }
 }

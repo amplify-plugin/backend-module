@@ -218,6 +218,7 @@ export default {
 
             if (this.columnNames.length > 0) {
                 this.requiredFieldsForSpecificModel.forEach((ele) => {
+                    console.log(this.requiredFieldsForSpecificModel, ele, this.isMultiSelectable);
                     let isExist = Boolean(_.find(this.columnNames, {
                         'field_or_attribute_name': this.isMultiSelectable? (Array.isArray(ele)? ele : [ele]) : ele
                     }));

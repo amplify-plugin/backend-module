@@ -3,13 +3,11 @@
 namespace Amplify\System\Backend\Models;
 
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ProductRelationshipType extends Model
 {
     use CrudTrait;
-    use HasFactory;
 
     /*
     |--------------------------------------------------------------------------
@@ -49,6 +47,11 @@ class ProductRelationshipType extends Model
     | ACCESSORS
     |--------------------------------------------------------------------------
     */
+
+    public function getDisplayNameAttribute()
+    {
+        return $this->code.' - '.$this->name;
+    }
 
     /*
     |--------------------------------------------------------------------------

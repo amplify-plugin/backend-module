@@ -51,7 +51,7 @@
             @endif
 
             <option value="{{ $item->getKey() }}" selected>
-                {{ isset($item->product_code, $item->product_name) ? $item->product_code.' | '.$item->product_name : $item->{$field['attribute']} }}
+                {{ $item->{$field['attribute']} }}
             </option>
             @endif
         @endif
@@ -163,14 +163,16 @@
                     if (data.products) {
                         paginate = data.products.itemDescription.pageCount > data.products.itemDescription.currentPage;
                         data = data.products.items;
+                    } else {
+                        data = [];
+                        paginate = false;
                     }
 
                     return {
                         results: $.map(data, function (item) {
-                            var code = item.Product_Code || item.Sku_ProductCode || '';
-                            var name = processItemText(item, $fieldAttribute) || '';
+                            var $itemText = processItemText(item, $fieldAttribute);
                             return {
-                                text: code ? code + ' | ' + name : name,
+                                text: $itemText,
                                 id: item[$connectedEntityKeyName],
                             }
                         }),
@@ -214,15 +216,10 @@
 
     if (typeof processItemText !== 'function') {
         function processItemText(item, $fieldAttribute) {
-            var $appLang = '{{ app()->getLocale() }}';
-            var $appLangFallback = '{{ Lang::getFallback() }}';
-            var $emptyTranslation = '{{ trans("backpack::crud.empty_translations") }}';
-            var $itemField = item[$fieldAttribute];
+            let name = item?.Sku_Name ?? item.Product_Name;
+            let code = item?.Sku_ProductCode ?? item.Product_Code;
 
-            // try to retreive the item in app language; then fallback language; then first entry; if nothing found empty translation string
-            return typeof $itemField === 'object' && $itemField !== null
-                ? $itemField[$appLang] ? $itemField[$appLang] : $itemField[$appLangFallback] ? $itemField[$appLangFallback] : Object.values($itemField)[0] ? Object.values($itemField)[0] : $emptyTranslation
-                : $itemField;
+            return `${code} - ${name}`;
         }
     }
     </script>

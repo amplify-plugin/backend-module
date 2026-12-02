@@ -51,7 +51,7 @@
             @endif
 
             <option value="{{ $item->getKey() }}" selected>
-                {{ $item->{$field['attribute']} }}
+                {{ isset($item->product_code, $item->product_name) ? $item->product_code.' | '.$item->product_name : $item->{$field['attribute']} }}
             </option>
             @endif
         @endif
@@ -167,9 +167,10 @@
 
                     return {
                         results: $.map(data, function (item) {
-                            var $itemText = processItemText(item, $fieldAttribute);
+                            var code = item.Product_Code || item.Sku_ProductCode || '';
+                            var name = processItemText(item, $fieldAttribute) || '';
                             return {
-                                text: $itemText,
+                                text: code ? code + ' | ' + name : name,
                                 id: item[$connectedEntityKeyName],
                             }
                         }),

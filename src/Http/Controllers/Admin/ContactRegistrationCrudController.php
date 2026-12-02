@@ -68,9 +68,7 @@ class ContactRegistrationCrudController extends BackpackCustomCrudController
             ],
             backpack_url('contact/fetch/customer'),
             function ($value) { // if the filter is active
-                $this->crud->query->whereHas('customer', function ($query) use ($value) {
-                    $query->where('customer_id', $value);
-                });
+                $this->crud->addClause('where', 'customer_id', $value);
             }
         );
 

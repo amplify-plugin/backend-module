@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], function () {
     Route::get('force-reset-password/{user}', 'Auth\ForceUpdatePasswordController@edit')
@@ -211,9 +212,19 @@ Route::post('clear-cache', function (Request $request) {
 
         return response()->json(['message' => 'Cache clear successfully. You may need to re-logged in.', 'success' => true]);
 
-    } catch (Exception $exception) {
+    } catch (\Throwable $exception) {
+        $reference = (string) Str::uuid();
 
-        return response()->json(['message' => $exception->getMessage(), 'success' => false]);
+        Log::error('Unable to clear cache.', [
+            'reference' => $reference,
+            'exception' => $exception,
+        ]);
+
+        return response()->json([
+            'message' => 'Unable to clear cache.',
+            'reference' => $reference,
+            'success' => false,
+        ], 500);
     }
 })->name('clear-cache.clear');
 

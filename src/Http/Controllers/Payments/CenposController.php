@@ -4,8 +4,11 @@ namespace Amplify\System\Backend\Http\Controllers\Payments;
 
 use Amplify\System\Backend\Models\CustomerCreditCard;
 use Amplify\System\Payment\CenPos\PaymentService;
-use Illuminate\Routing\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class CenposController extends Controller
 {
@@ -27,9 +30,7 @@ class CenposController extends Controller
                 'card_list' => $cardList,
             ], 200);
         } catch (\Throwable $th) {
-            return response()->json([
-                'message' => $th->getMessage(),
-            ], 500);
+            return $this->failedResponse($th, 'Unable to load saved cards.');
         }
     }
 
@@ -63,8 +64,23 @@ class CenposController extends Controller
 
             return response()->json(['message' => ($res['CenposMessage'] ?? $res['message']) ?? 'Something went wrong.'], 500);
         } catch (\Throwable $th) {
-            return response()->json(['message' => $th->getMessage()], 500);
+            return $this->failedResponse($th, 'Unable to save the card.');
         }
+    }
+
+    private function failedResponse(\Throwable $exception, string $message): JsonResponse
+    {
+        $reference = (string) Str::uuid();
+
+        Log::error($message, [
+            'reference' => $reference,
+            'exception' => $exception,
+        ]);
+
+        return response()->json([
+            'message' => $message,
+            'reference' => $reference,
+        ], 500);
     }
 
     public function getCreditCards($customer_code)

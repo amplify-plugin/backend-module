@@ -311,7 +311,10 @@ Route::get('event/get-variables', [EventVariableCrudController::class, 'getVaria
 // Route::post('quote/change-price', [QuoteLineCrudController::class, 'changePrice'])->name('change-price');
 // Route::post('order/update-order', [OrderLineCrudController::class, 'updateOrder'])->name('update-order-info');
 Route::get('disks', function () {
-    return config('filesystems.disks');
+    return collect(config('filesystems.disks'))
+        ->map(fn (array $disk): array => [
+            'url' => $disk['url'] ?? null,
+        ]);
 });
 
 

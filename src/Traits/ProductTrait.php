@@ -257,9 +257,7 @@ trait ProductTrait
             abort(422, 'Upload content is not valid.');
         }
 
-        $maxBytes = $imagesOnly ? 4_194_304 : 304_877_000;
-
-        if (strlen($binary) > $maxBytes) {
+        if (strlen($binary) > $this->maxUploadBytes($imagesOnly)) {
             abort(422, 'Upload is too large.');
         }
 
@@ -354,6 +352,13 @@ trait ProductTrait
         }
 
         return $file ?? '';
+    }
+
+    private function maxUploadBytes(bool $imagesOnly): int
+    {
+        $megabyte = 1024 * 1024;
+
+        return $imagesOnly ? 4 * $megabyte : 300 * $megabyte;
     }
 
     private function allowedUploadDirectory(mixed $directory): string

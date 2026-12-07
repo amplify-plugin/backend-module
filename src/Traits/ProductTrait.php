@@ -257,17 +257,44 @@ trait ProductTrait
             abort(422, 'Upload content is not valid.');
         }
 
+        $maxBytes = $imagesOnly ? 4_194_304 : 304_877_000;
+
+        if (strlen($binary) > $maxBytes) {
+            abort(422, 'Upload is too large.');
+        }
+
+        $folderPath = $this->allowedUploadDirectory($folderPath);
+
+        if (! str_starts_with($folderPathWithProductCodeDir, $folderPath.'/')) {
+            abort(422, 'Upload directory is not allowed.');
+        }
+
         $extension = $this->extensionForUpload($binary, (string) $image_type_aux, $imagesOnly);
         $directory = $this->containedUploadDirectory($folderPathWithProductCodeDir);
-
         $filename = $this->nextUploadFilename($directory, $productCodeSlugify, $extension);
         $fullPath = $directory.DIRECTORY_SEPARATOR.$filename;
 
-        if (file_put_contents($fullPath, $binary) === false) {
+        if (is_link($fullPath)) {
+            abort(422, 'Upload path is not allowed.');
+        }
+
+        if (file_put_contents($fullPath, $binary, LOCK_EX) === false) {
             abort(500, 'Unable to store the upload.');
         }
 
-        return $this->relativePublicPath($fullPath);
+        $resolvedFile = realpath($fullPath);
+        $normalizedDirectory = rtrim(str_replace('\\', '/', $directory), '/').'/';
+        $normalizedFile = str_replace('\\', '/', (string) $resolvedFile);
+
+        if ($resolvedFile === false || is_link($fullPath) || ! str_starts_with($normalizedFile, $normalizedDirectory)) {
+            if (is_file($fullPath) && ! is_link($fullPath)) {
+                File::delete($fullPath);
+            }
+
+            abort(422, 'Upload path is not allowed.');
+        }
+
+        return $this->relativePublicPath($resolvedFile);
     }
 
     private function nextCurrentTab(): void
@@ -327,20 +354,6 @@ trait ProductTrait
         }
 
         return $file ?? '';
-    }
-
-    public function checkIfFileExistsAndRename(string $file, string $productCode, $folderPathWithProductCodeDir, $image_type): string
-    {
-        if (
-            File::isDirectory($folderPathWithProductCodeDir)
-            && ($count = count(glob(public_path($folderPathWithProductCodeDir).'/*'.$productCode.'*'))) > 0
-        ) {
-            $file = $folderPathWithProductCodeDir.'/'.$productCode.'-'.$count.'.'.$image_type;
-        } else {
-            $file = $folderPathWithProductCodeDir.'/'.$productCode.'.'.$image_type;
-        }
-
-        return $file;
     }
 
     private function allowedUploadDirectory(mixed $directory): string
@@ -412,7 +425,7 @@ trait ProductTrait
             abort(422, 'File type is not allowed.');
         }
 
-        return $requestedExtension !== '' ? $requestedExtension : $detected;
+        return $detected;
     }
 
     private function extensionFromMime(string $mime, string $requestedExtension): ?string
@@ -521,6 +534,10 @@ trait ProductTrait
      */
     public function removeDocument(Request $request)
     {
+        if (empty($request->product_id)) {
+            abort(422, 'Product is required.');
+        }
+
         $query = DB::table('document_type_product')
             ->where('product_id', $request->product_id);
 

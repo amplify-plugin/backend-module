@@ -217,7 +217,8 @@ Route::post('clear-cache', function (Request $request) {
 
         Log::error('Unable to clear cache.', [
             'reference' => $reference,
-            'exception' => $exception,
+            'exception' => $exception::class,
+            'at' => $exception->getFile().':'.$exception->getLine(),
         ]);
 
         return response()->json([
@@ -312,9 +313,13 @@ Route::get('event/get-variables', [EventVariableCrudController::class, 'getVaria
 // Route::post('order/update-order', [OrderLineCrudController::class, 'updateOrder'])->name('update-order-info');
 Route::get('disks', function () {
     return collect(config('filesystems.disks'))
-        ->map(fn (array $disk): array => [
-            'url' => $disk['url'] ?? null,
-        ]);
+        ->map(function (mixed $disk): array {
+            $url = is_array($disk) ? ($disk['url'] ?? null) : null;
+
+            return [
+                'url' => is_string($url) ? $url : null,
+            ];
+        });
 });
 
 

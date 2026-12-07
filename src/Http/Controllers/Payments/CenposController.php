@@ -58,11 +58,14 @@ class CenposController extends Controller
                 $res = (new PaymentService)->addCard($payload);
             }
 
-            if ($res['Result'] == 0) {
+            if (($res['Result'] ?? null) == 0 && isset($res['CenposToken'])) {
                 return response()->json(['card_token' => $res['CenposToken']], 200);
             }
 
-            return response()->json(['message' => ($res['CenposMessage'] ?? $res['message']) ?? 'Something went wrong.'], 500);
+            return $this->failedResponse(
+                new \RuntimeException($this->safeGatewayMessage($res['CenposMessage'] ?? $res['message'] ?? null)),
+                'Unable to save the card.'
+            );
         } catch (\Throwable $th) {
             return $this->failedResponse($th, 'Unable to save the card.');
         }
@@ -74,13 +77,27 @@ class CenposController extends Controller
 
         Log::error($message, [
             'reference' => $reference,
-            'exception' => $exception,
+            'exception' => $exception::class,
+            'at' => $exception->getFile().':'.$exception->getLine(),
+            'reason' => $this->safeGatewayMessage($exception->getMessage()),
         ]);
 
         return response()->json([
             'message' => $message,
             'reference' => $reference,
         ], 500);
+    }
+
+    private function safeGatewayMessage(mixed $message): string
+    {
+        $message = is_scalar($message) ? trim((string) $message) : '';
+        $hasCardNumber = preg_match('/\d(?:[ -]*\d){11,}/', $message) === 1;
+
+        if ($message === '' || strlen($message) > 300 || $hasCardNumber) {
+            return 'Card request could not be completed.';
+        }
+
+        return $message;
     }
 
     public function getCreditCards($customer_code)
@@ -92,7 +109,7 @@ class CenposController extends Controller
                     'CustomerNumber' => $card->customer_number,
                     'NameOnCard' => $card->name,
                     'TokenID' => $card->id,
-                    'LastFourOfCard' => $card->last_four ?: substr((string) $card->number, -4),
+                    'LastFourOfCard' => (string) $card->last_four,
                     'CustomerBillingAddress' => $card->billing_address,
                     'CustomerMailAddress' => $card->customer_email,
                     'CustomerZipcode' => $card->zip_code,
@@ -105,7 +122,12 @@ class CenposController extends Controller
 
     public function addCreditCard($card)
     {
-        $digits = preg_replace('/\D/', '', (string) $card['number']) ?? '';
+        $digits = preg_replace('/\D/', '', (string) ($card['number'] ?? '')) ?? '';
+
+        if (strlen($digits) < 12 || strlen($digits) > 19) {
+            abort(422, 'Card number is not valid.');
+        }
+
         $fingerprint = hash_hmac('sha256', $digits, (string) config('app.key'));
 
         $existingCard = CustomerCreditCard::where([

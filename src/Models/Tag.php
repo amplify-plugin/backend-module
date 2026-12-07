@@ -33,7 +33,7 @@ class Tag extends Model
     {
         $locale = $locale ?? app()->getLocale();
 
-        return $query->whereRaw('lower(`name`)', 'like', '%'.mb_strtolower($name).'%');
+        return $query->whereRaw('lower(`name`) LIKE ?', ['%'.mb_strtolower($name).'%']);
     }
 
     /**

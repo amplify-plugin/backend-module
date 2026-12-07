@@ -471,17 +471,49 @@ trait ProductTrait
      */
     public function removeImage(Request $request)
     {
-        if (! empty($request->product_id)) {
-            if (! empty($request->url) && File::exists(public_path($request->url))) {
-                File::delete(public_path($request->url));
-            }
-
-            ProductImage::where('product_id', $request->product_id)
-                ->where($request->type, $request->url)
-                ->update([$request->type => null]);
+        if (empty($request->product_id)) {
+            return $request->url;
         }
 
-        return $request->url;
+        $type = (string) $request->input('type');
+
+        if (! in_array($type, ['main', 'thumbnail', 'additional'], true)) {
+            abort(422, 'Image type is not allowed.');
+        }
+
+        $image = ProductImage::where('product_id', $request->product_id)->first();
+
+        if (! $image) {
+            return $request->url;
+        }
+
+        $stored = $image->{$type};
+        $url = (string) $request->input('url');
+
+        if (is_array($stored)) {
+            if (! in_array($url, $stored, true)) {
+                abort(422, 'File path is not allowed.');
+            }
+
+            $this->deleteStoredUpload($url);
+            $image->{$type} = array_values(array_filter(
+                $stored,
+                fn (mixed $path): bool => $path !== $url
+            ));
+            $image->save();
+
+            return $url;
+        }
+
+        if ((string) $stored !== $url) {
+            abort(422, 'File path is not allowed.');
+        }
+
+        $this->deleteStoredUpload($url);
+        $image->{$type} = null;
+        $image->save();
+
+        return $url;
     }
 
     /**
@@ -489,10 +521,6 @@ trait ProductTrait
      */
     public function removeDocument(Request $request)
     {
-        if (! empty($request->url) && File::exists(public_path($request->url))) {
-            File::delete(public_path($request->url));
-        }
-
         $query = DB::table('document_type_product')
             ->where('product_id', $request->product_id);
 
@@ -508,9 +536,50 @@ trait ProductTrait
             }
         }
 
+        foreach ((clone $query)->get() as $document) {
+            if (! empty($document->file_path)) {
+                $this->deleteStoredUpload((string) $document->file_path);
+            }
+        }
+
         $query->delete();
 
         return $request->url;
+    }
+
+    private function deleteStoredUpload(string $url): void
+    {
+        $relative = str_replace('\\', '/', $url);
+        $appUrl = rtrim((string) config('app.url'), '/');
+
+        if ($appUrl !== '' && str_starts_with($relative, $appUrl)) {
+            $relative = substr($relative, strlen($appUrl));
+        }
+
+        $relative = ltrim($relative, '/');
+        $allowed = str_starts_with($relative, 'uploads/images/product/')
+            || str_starts_with($relative, 'uploads/product_documents/');
+
+        if ($relative === '' || ! $allowed || str_contains($relative, "\0") || str_contains($relative, '..')) {
+            abort(422, 'File path is not allowed.');
+        }
+
+        $publicRoot = realpath(public_path());
+        $candidate = public_path($relative);
+
+        if ($publicRoot === false || ! is_file($candidate)) {
+            return;
+        }
+
+        $resolved = realpath($candidate);
+        $normalizedRoot = rtrim(str_replace('\\', '/', $publicRoot), '/').'/uploads/';
+        $normalizedFile = str_replace('\\', '/', (string) $resolved);
+
+        if ($resolved === false || ! str_starts_with($normalizedFile, $normalizedRoot)) {
+            abort(422, 'File path is not allowed.');
+        }
+
+        File::delete($resolved);
     }
 
     private function decorateEnums($enums): Collection

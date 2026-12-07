@@ -92,7 +92,7 @@ class CenposController extends Controller
                     'CustomerNumber' => $card->customer_number,
                     'NameOnCard' => $card->name,
                     'TokenID' => $card->id,
-                    'LastFourOfCard' => substr($card->number, -4),
+                    'LastFourOfCard' => $card->last_four ?: substr((string) $card->number, -4),
                     'CustomerBillingAddress' => $card->billing_address,
                     'CustomerMailAddress' => $card->customer_email,
                     'CustomerZipcode' => $card->zip_code,
@@ -105,15 +105,18 @@ class CenposController extends Controller
 
     public function addCreditCard($card)
     {
-        $cardExists = CustomerCreditCard::where([
-            'customer_number' => $card['customer_number'],
-            'number' => $card['number'],
-        ])->exists();
+        $digits = preg_replace('/\D/', '', (string) $card['number']) ?? '';
+        $fingerprint = hash_hmac('sha256', $digits, (string) config('app.key'));
 
-        if ($cardExists) {
+        $existingCard = CustomerCreditCard::where([
+            'customer_number' => $card['customer_number'],
+            'number_hash' => $fingerprint,
+        ])->first();
+
+        if ($existingCard) {
             return [
                 'Result' => 0,
-                'CenposToken' => uniqid(),
+                'CenposToken' => $existingCard->id,
                 'CenposMessage' => 'Payment successfull.',
             ];
         }
@@ -121,9 +124,11 @@ class CenposController extends Controller
         $creditCard = CustomerCreditCard::create([
             'customer_number' => $card['customer_number'],
             'name' => $card['name'],
-            'number' => $card['number'],
+            'number' => '',
+            'number_hash' => $fingerprint,
+            'last_four' => substr($digits, -4),
             'expiry' => $card['expiry'],
-            'cvc' => $card['cvc'],
+            'cvc' => '',
             'customer_email' => $card['customer_email'],
             'billing_address' => $card['billing_address'],
             'zip_code' => $card['zip_code'],

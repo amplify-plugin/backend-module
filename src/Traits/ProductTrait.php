@@ -249,27 +249,25 @@ trait ProductTrait
         });
     }
 
-    public function getFile($image_type_aux, $image_parts, $folderPath, string $productCodeSlugify, string $folderPathWithProductCodeDir): string
+    public function getFile($image_type_aux, $image_parts, $folderPath, string $productCodeSlugify, string $folderPathWithProductCodeDir, bool $imagesOnly = false): string
     {
-        $image_type = $image_type_aux;
-        $image_base64 = base64_decode($image_parts);
-        $file = $folderPath.'/'.$productCodeSlugify.'.'.$image_type;
+        $binary = base64_decode((string) $image_parts, true);
 
-        // If file exists, then get count and rename it
-        $file = $this->checkIfFileExistsAndRename(
-            $file,
-            $productCodeSlugify,
-            $folderPathWithProductCodeDir,
-            $image_type
-        );
-
-        if ($file && ! File::isDirectory($folderPathWithProductCodeDir)) {
-            File::makeDirectory($folderPathWithProductCodeDir, 0777, true, true);
+        if ($binary === false) {
+            abort(422, 'Upload content is not valid.');
         }
 
-        file_put_contents($file, $image_base64);
+        $extension = $this->extensionForUpload($binary, (string) $image_type_aux, $imagesOnly);
+        $directory = $this->containedUploadDirectory($folderPathWithProductCodeDir);
 
-        return $file;
+        $filename = $this->nextUploadFilename($directory, $productCodeSlugify, $extension);
+        $fullPath = $directory.DIRECTORY_SEPARATOR.$filename;
+
+        if (file_put_contents($fullPath, $binary) === false) {
+            abort(500, 'Unable to store the upload.');
+        }
+
+        return $this->relativePublicPath($fullPath);
     }
 
     private function nextCurrentTab(): void
@@ -284,17 +282,23 @@ trait ProductTrait
     public function uploadImage(Request $request): string
     {
         if ($request->image) {
-            $folderPath = $request->directory;
-            $productCodeSlugify = Str::lower(Str::slug($request->productCode));
+            $folderPath = $this->allowedUploadDirectory($request->input('directory'));
+            $productCodeSlugify = Str::lower(Str::slug((string) $request->productCode));
+
+            if ($productCodeSlugify === '') {
+                abort(422, 'Product code is required.');
+            }
+
             $folderPathWithProductCodeDir = $folderPath.'/'.repeatString($productCodeSlugify, true);
-            $image_parts = explode(';base64,', $request->image);
-            $image_type_aux = explode('image/', $image_parts[0]);
+            $imageParts = explode(';base64,', (string) $request->image);
+            $imageType = explode('image/', $imageParts[0]);
             $file = $this->getFile(
-                $image_type_aux[1],
-                $image_parts[1],
+                $imageType[1] ?? '',
+                $imageParts[1] ?? '',
                 $folderPath,
                 $productCodeSlugify,
-                $folderPathWithProductCodeDir
+                $folderPathWithProductCodeDir,
+                true
             );
         }
 
@@ -304,14 +308,18 @@ trait ProductTrait
     public function uploadDocument(Request $request): string
     {
         if ($request->document) {
-            $folderPath = $request->directory;
-            $productCodeSlugify = Str::lower(Str::slug($request->productCode));
+            $folderPath = $this->allowedUploadDirectory($request->input('directory'));
+            $productCodeSlugify = Str::lower(Str::slug((string) $request->productCode));
+
+            if ($productCodeSlugify === '') {
+                abort(422, 'Product code is required.');
+            }
+
             $folderPathWithProductCodeDir = $folderPath.'/'.$productCodeSlugify;
-            $document_parts = explode(';base64,', $request->document);
-            $document_type = $request->fileExtension;
+            $documentParts = explode(';base64,', (string) $request->document);
             $file = $this->getFile(
-                $document_type,
-                $document_parts[1],
+                (string) $request->fileExtension,
+                $documentParts[1] ?? '',
                 $folderPath,
                 $productCodeSlugify,
                 $folderPathWithProductCodeDir
@@ -333,6 +341,129 @@ trait ProductTrait
         }
 
         return $file;
+    }
+
+    private function allowedUploadDirectory(mixed $directory): string
+    {
+        $directory = str_replace('\\', '/', trim((string) $directory));
+        $directory = trim($directory, '/');
+
+        $allowed = $directory === 'uploads/images/product'
+            || $directory === 'uploads/product_documents'
+            || str_starts_with($directory, 'uploads/images/product/')
+            || str_starts_with($directory, 'uploads/product_documents/');
+
+        if (! $allowed || str_contains($directory, "\0") || str_contains($directory, '..')) {
+            abort(422, 'Upload directory is not allowed.');
+        }
+
+        foreach (explode('/', $directory) as $segment) {
+            if (! preg_match('/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,80}$/', $segment)) {
+                abort(422, 'Upload directory is not allowed.');
+            }
+        }
+
+        return $directory;
+    }
+
+    private function containedUploadDirectory(string $relativeDirectory): string
+    {
+        $relativeDirectory = $this->allowedUploadDirectory($relativeDirectory);
+        $publicRoot = realpath(public_path());
+
+        if ($publicRoot === false) {
+            abort(500, 'Upload storage is unavailable.');
+        }
+
+        $targetDirectory = $publicRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relativeDirectory);
+
+        if (! File::isDirectory($targetDirectory)) {
+            File::makeDirectory($targetDirectory, 0755, true);
+        }
+
+        $resolvedDirectory = realpath($targetDirectory);
+        $normalizedRoot = rtrim(str_replace('\\', '/', $publicRoot), '/').'/';
+        $normalizedDirectory = $resolvedDirectory === false
+            ? ''
+            : rtrim(str_replace('\\', '/', $resolvedDirectory), '/').'/';
+
+        if ($normalizedDirectory === '' || ! str_starts_with($normalizedDirectory, $normalizedRoot.'uploads/')) {
+            abort(422, 'Upload directory is not allowed.');
+        }
+
+        return $resolvedDirectory;
+    }
+
+    private function extensionForUpload(string $binary, string $requestedExtension, bool $imagesOnly): string
+    {
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($binary) ?: '';
+        $requestedExtension = strtolower(ltrim($requestedExtension, '.'));
+        $detected = $this->extensionFromMime($mime, $requestedExtension);
+
+        if ($detected === null || ($imagesOnly && ! str_starts_with($mime, 'image/'))) {
+            abort(422, 'File type is not allowed.');
+        }
+
+        if ($imagesOnly && getimagesizefromstring($binary) === false) {
+            abort(422, 'File type is not allowed.');
+        }
+
+        if ($requestedExtension !== '' && ! $this->extensionsMatch($requestedExtension, $detected)) {
+            abort(422, 'File type is not allowed.');
+        }
+
+        return $requestedExtension !== '' ? $requestedExtension : $detected;
+    }
+
+    private function extensionFromMime(string $mime, string $requestedExtension): ?string
+    {
+        if (in_array($mime, ['application/zip', 'application/octet-stream'], true)
+            && in_array($requestedExtension, ['xls', 'xlsx', 'doc', 'docx'], true)) {
+            return $requestedExtension;
+        }
+
+        return [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+            'application/pdf' => 'pdf',
+            'application/vnd.ms-excel' => 'xls',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+            'text/csv' => 'csv',
+            'text/plain' => 'csv',
+            'application/msword' => 'doc',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            'video/mp4' => 'mp4',
+            'video/webm' => 'webm',
+        ][$mime] ?? null;
+    }
+
+    private function extensionsMatch(string $requested, string $detected): bool
+    {
+        $groups = [
+            'jpg' => ['jpg', 'jpeg'],
+            'jpeg' => ['jpg', 'jpeg'],
+        ];
+
+        return in_array($requested, $groups[$detected] ?? [$detected], true)
+            || in_array($detected, $groups[$requested] ?? [$requested], true);
+    }
+
+    private function nextUploadFilename(string $directory, string $productCode, string $extension): string
+    {
+        $count = count(glob($directory.DIRECTORY_SEPARATOR.'*'.$productCode.'*') ?: []);
+        $name = $count > 0 ? $productCode.'-'.$count : $productCode;
+
+        return $name.'.'.$extension;
+    }
+
+    private function relativePublicPath(string $fullPath): string
+    {
+        $publicRoot = str_replace('\\', '/', (string) realpath(public_path()));
+        $normalized = str_replace('\\', '/', $fullPath);
+
+        return ltrim(substr($normalized, strlen($publicRoot)), '/');
     }
 
     /**

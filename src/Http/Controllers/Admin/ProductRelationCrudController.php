@@ -34,7 +34,7 @@ class ProductRelationCrudController extends BackpackCustomCrudController
     public function setup()
     {
         CRUD::setModel(ProductRelation::class);
-        CRUD::setRoute(config('backpack.base.route_prefix').'/product-relation');
+        CRUD::setRoute(config('backpack.base.route_prefix') . '/product-relation');
         CRUD::setEntityNameStrings('product-relation', 'product relations');
     }
 
@@ -47,6 +47,22 @@ class ProductRelationCrudController extends BackpackCustomCrudController
      */
     protected function setupListOperation()
     {
+        CRUD::addBaseClause('with', [
+            'product',
+            'productRelationType',
+            'relatedProduct',
+        ]);
+
+        CRUD::addFilter(
+            ['name' => 'relation_type', 'type' => 'select2_multiple', 'label' => 'Relation Type'],
+            ProductRelationshipType::all()->pluck('display_name', 'id')->toArray(),
+            function ($value) {
+                $this->crud->addClause('whereIn',
+                    'product_relationship_type_id', json_decode($value, true)
+                );
+            }
+        );
+
         CRUD::column('id');
         CRUD::addColumns([
             [
@@ -54,8 +70,10 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'label' => 'Product',
                 'type' => 'relationship',
                 'entity' => 'product',
-                'attribute' => 'product_name',
+                'attribute' => 'display_name',
+                'limit' => 70,
                 'model' => Product::class,
+                'searchLogic' => $this->searchProductColumn('product'),
             ],
             [
                 'name' => 'product_relationship_type_id',
@@ -64,17 +82,20 @@ class ProductRelationCrudController extends BackpackCustomCrudController
                 'entity' => 'productRelationType',
                 'attribute' => 'name',
                 'model' => ProductRelationshipType::class,
+                'searchLogic' => 'select',
             ],
             [
                 'name' => 'related_product_id',
                 'label' => 'Related Product',
                 'type' => 'relationship',
                 'entity' => 'relatedProduct',
-                'attribute' => 'product_name',
+                'attribute' => 'display_name',
+                'limit' => 70,
                 'model' => Product::class,
+                'searchLogic' => $this->searchProductColumn('relatedProduct'),
             ],
         ]);
-        CRUD::column('updated_at')->type('datetime')->label('Updated');
+        CRUD::column('updated_at')->type('datetime')->label('Updated')->orderable(true);
     }
 
     /**
@@ -132,5 +153,17 @@ class ProductRelationCrudController extends BackpackCustomCrudController
     protected function setupUpdateOperation()
     {
         $this->setupCreateOperation();
+    }
+
+    private function searchProductColumn(string $relation): \Closure
+    {
+        return function ($query, $column, $searchTerm) use ($relation) {
+            $operator = config('backpack.operations.list.searchOperator', 'like');
+
+            $query->orWhereHas($relation, function ($product) use ($searchTerm, $operator) {
+                $product->where('product_code', $operator, '%' . $searchTerm . '%')
+                    ->orWhere('product_name', $operator, '%' . $searchTerm . '%');
+            });
+        };
     }
 }

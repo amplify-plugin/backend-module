@@ -856,6 +856,38 @@ class Product extends Model implements ContractsAuditable
         $this->attributes['flags'] = json_encode($flags);
     }
 
+    public function setAvailabilityAttribute($value = null)
+    {
+        $flags = $this->attributes['flags'];
+        if (empty($flags)) {
+            $flags = [];
+        }
+
+        if (is_string($flags)) {
+            $flags = json_decode($flags, true);
+        }
+
+        $flags['availability'] = $value;
+
+        $this->attributes['flags'] = json_encode($flags);
+    }
+
+    public function setPriceAttribute($value = null)
+    {
+        $flags = $this->attributes['flags'];
+        if (empty($flags)) {
+            $flags = [];
+        }
+
+        if (is_string($flags)) {
+            $flags = json_decode($flags, true);
+        }
+
+        $flags['price'] = $value;
+
+        $this->attributes['flags'] = json_encode($flags);
+    }
+
     public function setProductCodeAttribute($value): void
     {
         $this->attributes['product_code'] = $value;

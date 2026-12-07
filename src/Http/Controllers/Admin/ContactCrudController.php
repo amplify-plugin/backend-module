@@ -49,6 +49,7 @@ class ContactCrudController extends BackpackCustomCrudController
     use DeleteOperation;
     use FetchOperation;
     use ListOperation;
+    use ShowOperation;
     use UpdateOperation {
         update as traitUpdate;
     }

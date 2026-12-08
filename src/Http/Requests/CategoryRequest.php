@@ -40,7 +40,6 @@ class CategoryRequest extends FormRequest
     protected function prepareForValidation()
     {
         $this->merge([
-            'category_name' => json_encode($this->input('category_name')),
             'catalog_id' => config('amplify.sayt.default_catalog'),
         ]);
     }

@@ -11,9 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->longText('description')->nullable()->change();
-        });
+        $this->changeDescriptionColumn('longText');
     }
 
     /**
@@ -21,8 +19,24 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->text('description')->nullable()->change();
-        });
+        $this->changeDescriptionColumn('text');
+    }
+
+    /**
+     * MySQL rebuilds the products table to widen this column and re-checks every
+     * foreign key while copying rows. Staging has brand_id values with no matching
+     * brands row, which aborts that copy. Checks are off only for this statement.
+     */
+    private function changeDescriptionColumn(string $type): void
+    {
+        Schema::disableForeignKeyConstraints();
+
+        try {
+            Schema::table('products', function (Blueprint $table) use ($type) {
+                $table->{$type}('description')->nullable()->change();
+            });
+        } finally {
+            Schema::enableForeignKeyConstraints();
+        }
     }
 };

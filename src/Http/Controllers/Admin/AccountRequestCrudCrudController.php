@@ -20,11 +20,11 @@ use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Class ContactRegistrationCrudController
+ * Class AccountRequestCrudCrudController
  *
  * @property-read CrudPanel $crud
  */
-class ContactRegistrationCrudController extends BackpackCustomCrudController
+class AccountRequestCrudCrudController extends BackpackCustomCrudController
 {
     use DeleteOperation;
     use ListOperation;

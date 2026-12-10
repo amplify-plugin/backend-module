@@ -192,3 +192,13 @@ if (!function_exists('backend_permissions')) {
         ];
     }
 }
+
+if (! function_exists('getModelNames')) {
+    function getModelNames($files = null)
+    {
+        $files = $files ?? app_path('Models').'/*.php';
+        $models = collect(glob($files))->map(fn ($file) => basename($file, '.php'))->toArray();
+
+        return array_combine($models, $models);
+    }
+}

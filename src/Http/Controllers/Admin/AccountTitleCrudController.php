@@ -45,6 +45,8 @@ class AccountTitleCrudController extends BackpackCustomCrudController
      */
     protected function setupListOperation()
     {
+        abort(403);
+
         CRUD::column('code');
         CRUD::column('name');
         CRUD::column('enabled')->type('boolean');

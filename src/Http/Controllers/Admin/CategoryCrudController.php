@@ -7,7 +7,6 @@ use Amplify\System\Backend\Http\Requests\CategoryRequest;
 use Amplify\System\Backend\Models\Category;
 use Amplify\System\Backend\Models\Product;
 use Amplify\System\Backend\Traits\ProductCategoryTrait;
-use Amplify\System\Backend\Traits\ReorderTrait;
 use Amplify\System\Jobs\CategoryCloneJob;
 use Amplify\System\Jobs\CloneCategoryAndCreateCatalogJob;
 use Backpack\CRUD\app\Http\Controllers\Operations\BulkDeleteOperation;
@@ -45,7 +44,6 @@ class CategoryCrudController extends BackpackCustomCrudController
     use ListOperation;
     use ProductCategoryTrait;
     use ReorderOperation;
-    use ReorderTrait;
     use UpdateOperation;
     use BulkDeleteOperation;
 

@@ -119,7 +119,7 @@
           </small>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" v-if="canEditEnv">
           <p class="text-muted mt-2 d-block mb-0">
             <a href="/admin/env-variable" target="_blank">.ENV Variable Editor <code>(Developer and System Administrator
               Only)</code></a>
@@ -204,6 +204,9 @@ export default {
     };
   },
   computed: {
+    canEditEnv() {
+      return Boolean(this.$parent.permissions && this.$parent.permissions.Developer);
+    },
     easyAskUrl() {
       return this.systemConfiguration?.sayt?.dictionary?.host ?? '';
     },

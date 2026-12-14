@@ -35,17 +35,19 @@ class CustomerOrderController extends Controller
 {
     public function quickOrderFileUpload(OrderFileRequest $request): JsonResponse
     {
-        $file = request()->file('file');
-        $fileName = time().'_'.$file->getClientOriginalName();
-        $filePath = $file->storeAs('public/quick_order/', $fileName);
+        $file = $request->file('file');
 
-        $fileExtension = strtoupper($file->getClientOriginalExtension());
+        if ($file === null) {
+            throw ValidationException::withMessages(['file' => 'The file field is required.']);
+        }
+
+        $filePath = $file->storeAs('public/quick_order', $file->hashName());
+        $fileExtension = strtoupper((string) $file->extension());
 
         $readerType = match ($fileExtension) {
-            'CSV' => \Maatwebsite\Excel\Excel::CSV,
-            'XLS' => \Maatwebsite\Excel\Excel::XLS,
-            'XLSX' => \Maatwebsite\Excel\Excel::XLSX,
-            default => null
+            'XLS' => Excel::XLS,
+            'XLSX' => Excel::XLSX,
+            default => Excel::CSV,
         };
 
         $fileData = Excel::toArray((object) [], $filePath, 'local', $readerType);

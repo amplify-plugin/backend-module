@@ -2,32 +2,24 @@
 
 namespace Amplify\System\Backend\Http\Controllers;
 
+use Amplify\System\Backend\Http\Requests\OrderFileRequest;
 use Amplify\System\Imports\QuickOrderImport;
 use Illuminate\Routing\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class QuickOrderController extends Controller
 {
-    public function quickOrderFileUpload(Request $request)
+    public function quickOrderFileUpload(OrderFileRequest $request)
     {
         $file = $request->file('file');
-        $fileName = $file->getClientOriginalName().'_'.time();
-        $filePath = $request->file->storeAs('public/quick_order/', $fileName);
 
-        $fileExtension = strtoupper($file->getClientOriginalExtension());
-        switch ($fileExtension) {
-            case 'XLS':
-                $readerType = \Maatwebsite\Excel\Excel::XLS;
-                break;
-            case 'XLSX':
-                $readerType = \Maatwebsite\Excel\Excel::XLSX;
-                break;
-            default:
-                $readerType = \Maatwebsite\Excel\Excel::CSV;
-                break;
+        if ($file === null) {
+            abort(422, 'The file field is required.');
         }
+
+        $filePath = $file->storeAs('public/quick_order', $file->hashName());
+        $readerType = $this->spreadsheetReaderType($file->extension());
 
         $fileData = Excel::toCollection(new QuickOrderImport, $filePath, 'local', $readerType);
         $fileData = $fileData->toArray();
@@ -40,5 +32,14 @@ class QuickOrderController extends Controller
             'success' => true,
             'data' => $all_products,
         ]);
+    }
+
+    private function spreadsheetReaderType(?string $extension): string
+    {
+        return match (strtoupper((string) $extension)) {
+            'XLS' => Excel::XLS,
+            'XLSX' => Excel::XLSX,
+            default => Excel::CSV,
+        };
     }
 }

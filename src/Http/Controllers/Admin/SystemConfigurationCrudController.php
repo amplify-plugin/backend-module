@@ -245,6 +245,7 @@ class SystemConfigurationCrudController extends BackpackCustomCrudController
         if ($request->filled('tab')) {
 
             $tab = $request->input('tab');
+            $this->authorizeConfigTab($tab);
 
             if ($tab == SystemConfiguration::DDS_TAB) {
                 $delay = 0;
@@ -300,6 +301,24 @@ class SystemConfigurationCrudController extends BackpackCustomCrudController
     public function fetchHierarchies()
     {
         return config('amplify.basic.hierarchies')->hierarchies;
+    }
+
+    private function authorizeConfigTab(string $tab): void
+    {
+        if ($tab === SystemConfiguration::DEVELOPER_TAB) {
+            abort_unless(backpack_user()?->isAdmin(), 403);
+
+            return;
+        }
+
+        $permission = match ($tab) {
+            SystemConfiguration::INVOICE_TAB => 'invoice-setting.update',
+            SystemConfiguration::CMS_TAB => 'cms-setting.update',
+            SystemConfiguration::SECURITY_TAB => 'security-setting.update',
+            default => 'system-configuration.update',
+        };
+
+        abort_unless(backpack_user()?->can($permission), 403);
     }
 
     public function getPageData()

@@ -278,6 +278,8 @@ class SiteCrudController extends BackpackCustomCrudController
 
     public function deactivate($id)
     {
+        $this->crud->hasAccessOrFail('update');
+
         Site::find($id)->delete();
 
         SiteSearchConfiguration::where('site_id', $id)->delete();
@@ -289,6 +291,8 @@ class SiteCrudController extends BackpackCustomCrudController
 
     public function activate($id)
     {
+        $this->crud->hasAccessOrFail('update');
+
         $site = Site::where('id', $id)->withTrashed()->first();
 
         $site->restore();

@@ -49,10 +49,16 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     Route::crud('customer', 'CustomerCrudController');
     Route::crud('product', 'ProductCrudController');
     Route::crud('custom-product', 'CustomProductCrudController');
-    Route::post('product/sku/remove/{parent_id}/{sku_id}', 'ProductCrudController@removeSku')->name('product.removeSku');
+    Route::post('product/sku/remove/{parent_id}/{sku_id}', 'ProductCrudController@removeSku')
+        ->middleware('can:product.remove-sku')
+        ->name('product.removeSku');
     Route::crud('classification', 'ClassificationCrudController');
-    Route::post('product/bulk-archive', 'ProductCrudController@bulkArchive')->name('bulk-archive');
-    Route::post('product/bulk-publish', 'ProductCrudController@bulkPublish')->name('bulk-publish');
+    Route::post('product/bulk-archive', 'ProductCrudController@bulkArchive')
+        ->middleware('can:product.update')
+        ->name('bulk-archive');
+    Route::post('product/bulk-publish', 'ProductCrudController@bulkPublish')
+        ->middleware('can:product.publish')
+        ->name('bulk-publish');
     Route::crud('search', 'SearchCrudController');
     Route::crud('site_only', 'SiteOnlyCrudController');
     Route::crud('site', 'SiteCrudController');
@@ -101,31 +107,37 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     Route::crud('event-recipent', 'EventRecipentCrudController');
     Route::crud('synchronization', 'SynchronizationCrudController');
     Route::crud('account-title', 'AccountTitleCrudController');
-    Route::get('invoice/invoice-summary/{customerCode}', 'InvoiceCrudController@invoiceSummary');
+    Route::get('invoice/invoice-summary/{customerCode}', 'InvoiceCrudController@invoiceSummary')
+        ->middleware('can:invoice.list');
     Route::get('invoice/invoice-details/{invoiceNumber}/{customerCode}',
-        'InvoiceCrudController@invoiceDetails')->name('admin.invoice.invoice-details');
+        'InvoiceCrudController@invoiceDetails')
+        ->middleware('can:invoice.list')
+        ->name('admin.invoice.invoice-details');
     Route::get('notification/unreadcount', [
         'uses' => 'NotificationCrudController@unreadCount',
         'as' => 'crud.notification.unreadcount',
+        'middleware' => 'can:notification.list',
     ]);
     Route::get('notification/dismissall', [
         'uses' => 'NotificationCrudController@dismissAll',
         'as' => 'crud.notification.dismissall',
+        'middleware' => 'can:notification.update',
     ]);
     Route::get('notification/{notification_id}/dismiss', [
         'uses' => 'NotificationCrudController@dismiss',
         'as' => 'crud.notification.dismiss',
+        'middleware' => 'can:notification.update',
     ]);
     Route::crud('notification', 'NotificationCrudController');
     Route::crud('report', 'ReportCrudController');
     Route::crud('tag', 'TagCrudController');
-    Route::get('message/recent', 'MessageCrudController@recent')->middleware('throttle:60,1')->name('admin.message.recent');
+    Route::get('message/recent', 'MessageCrudController@recent')->middleware(['can:message.list', 'throttle:60,1'])->name('admin.message.recent');
     Route::get('message/recipients/{type}', 'MessageCrudController@recipients')
         ->whereIn('type', ['user', 'contact'])
-        ->middleware('throttle:60,1')
+        ->middleware(['can:message.list', 'throttle:60,1'])
         ->name('admin.message.recipients');
-    Route::get('message/{thread}/messages', 'MessageCrudController@messages')->whereNumber('thread')->middleware('throttle:60,1')->name('admin.message.messages');
-    Route::post('message/{thread}/messages', 'MessageCrudController@reply')->whereNumber('thread')->middleware('throttle:60,1')->name('admin.message.messages.store');
+    Route::get('message/{thread}/messages', 'MessageCrudController@messages')->whereNumber('thread')->middleware(['can:message.list', 'throttle:60,1'])->name('admin.message.messages');
+    Route::post('message/{thread}/messages', 'MessageCrudController@reply')->whereNumber('thread')->middleware(['can:message.update', 'throttle:60,1'])->name('admin.message.messages.store');
     Route::crud('message', 'MessageCrudController');
     Route::crud('event', 'WebinarCrudController');
     Route::crud('event-type', 'WebinarTypeCrudController');
@@ -142,15 +154,25 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     // ---- Reports ----
     Route::prefix('charts')->group(function () {
         Route::get('monthly-order-amount',
-            'Charts\MonthlyOrderAmountChartController@response')->name('charts.monthly-order-amount.index');
+            'Charts\MonthlyOrderAmountChartController@response')
+            ->middleware('can:order.list')
+            ->name('charts.monthly-order-amount.index');
         Route::get('contacts',
-            'Charts\LatestContactsChartController@response')->name('charts.latest-contacts.index');
+            'Charts\LatestContactsChartController@response')
+            ->middleware('can:contact.list')
+            ->name('charts.latest-contacts.index');
         Route::get('customers',
-            'Charts\LatestCustomersChartController@response')->name('charts.latest-customers.index');
+            'Charts\LatestCustomersChartController@response')
+            ->middleware('can:customer.list')
+            ->name('charts.latest-customers.index');
         Route::get('weekly-order-by-quarterly',
-            'Charts\WeeklyOrderByQuarterlyChartController@response')->name('charts.weekly-order-by-quarterly.index');
+            'Charts\WeeklyOrderByQuarterlyChartController@response')
+            ->middleware('can:order.list')
+            ->name('charts.weekly-order-by-quarterly.index');
         Route::get('weekly-order-by-last-quarterly',
-            'Charts\WeeklyOrderByLastQuarterlyChartController@response')->name('charts.weekly-order-by-last-quarterly.index');
+            'Charts\WeeklyOrderByLastQuarterlyChartController@response')
+            ->middleware('can:order.list')
+            ->name('charts.weekly-order-by-last-quarterly.index');
     });
     Route::get('report/{id}/viewreport', 'ReportCrudController@viewReport')->name('admin.report.viewreport');
 
@@ -227,7 +249,7 @@ Route::post('clear-cache', function (Request $request) {
             'success' => false,
         ], 500);
     }
-})->name('clear-cache.clear');
+})->middleware('can:system.cache-clear')->name('clear-cache.clear');
 
 /*
 |--------------------------------------------------------------------------
@@ -235,8 +257,10 @@ Route::post('clear-cache', function (Request $request) {
 |--------------------------------------------------------------------------
 */
 Route::controller(ClassificationCrudController::class)->prefix('product-classification')->group(function () {
-    Route::get('check-use-product/{product_classification}', 'checkUseInProducts');
-    Route::post('update-pivot-table', 'updatePivotTable');
+    Route::get('check-use-product/{product_classification}', 'checkUseInProducts')
+        ->middleware('can:classification.list');
+    Route::post('update-pivot-table', 'updatePivotTable')
+        ->middleware('can:classification.update');
 });
 
 /*
@@ -245,24 +269,24 @@ Route::controller(ClassificationCrudController::class)->prefix('product-classifi
 |--------------------------------------------------------------------------
 */
 Route::controller(ProductCrudController::class)->prefix('product')->group(function () {
-    Route::post('upload_image', 'uploadImage');
-    Route::post('upload_document', 'uploadDocument');
-    Route::post('remove_image', 'removeImage');
-    Route::post('remove_document', 'removeDocument');
-    Route::post('sku/create', 'storeSKUProduct');
-    Route::post('sku/update', 'updateSKUProduct');
+    Route::post('upload_image', 'uploadImage')->middleware('can:product.update');
+    Route::post('upload_document', 'uploadDocument')->middleware('can:product.update');
+    Route::post('remove_image', 'removeImage')->middleware('can:product.update');
+    Route::post('remove_document', 'removeDocument')->middleware('can:product.update');
+    Route::post('sku/create', 'storeSKUProduct')->middleware('can:product.update');
+    Route::post('sku/update', 'updateSKUProduct')->middleware('can:product.update');
     Route::group(['as' => 'product.'], function () {
         Route::get(
             'status-update/{product}/{status}/{previous_status}',
             'statusUpdate'
-        )->name('status-update');
+        )->middleware('can:product.publish')->name('status-update');
         Route::get(
             'remove-from-archive/{product}/{status}/{previous_status}',
             'statusUpdate'
-        )->name('remove.archive');
+        )->middleware('can:product.publish')->name('remove.archive');
     });
-    Route::post('update-pivot-table', 'updatePivotTable');
-    Route::match(['POST', 'PUT'], 'custom/save', 'save');
+    Route::post('update-pivot-table', 'updatePivotTable')->middleware('can:product.update');
+    Route::match(['POST', 'PUT'], 'custom/save', 'save')->middleware('can:product.update');
 });
 
 /*
@@ -270,7 +294,7 @@ Route::controller(ProductCrudController::class)->prefix('product')->group(functi
 | Customer group related routes
 |--------------------------------------------------------------------------
 */
-Route::controller(CustomerGroupCrudController::class)->prefix('customer-group')->group(function () {
+Route::controller(CustomerGroupCrudController::class)->prefix('customer-group')->middleware('can:customer-group.update')->group(function () {
     Route::post('add-customer-to-group', 'addCustomerToGroup');
     Route::post('remove-customer-from-group', 'removeCustomerFromGroup');
 });
@@ -281,14 +305,15 @@ Route::controller(CustomerGroupCrudController::class)->prefix('customer-group')-
 |--------------------------------------------------------------------------
 */
 
-Route::get('page/{page}/publish/{status}', [PageCrudController::class, 'publish']);
+Route::get('page/{page}/publish/{status}', [PageCrudController::class, 'publish'])
+    ->middleware('can:page.update');
 
 /*
 |--------------------------------------------------------------------------
 | File manger related routes
 |--------------------------------------------------------------------------
 */
-Route::controller(AlexusmaiFileManagerController::class)->prefix('filemanager')->group(function () {
+Route::controller(AlexusmaiFileManagerController::class)->prefix('filemanager')->middleware('can:file-manager.list')->group(function () {
     Route::get('/', 'index')->name('alexusmai-filemanager');
     Route::get('/popup/{input_id}', 'popup')->name('alexusmai-filemanager-popup');
 });
@@ -305,10 +330,18 @@ Route::get('server-info', ServerInfoController::class)->name('server-info');
 | Other routes
 |--------------------------------------------------------------------------
 */
-Route::get('contact/get-address/{id?}', [ContactCrudController::class, 'getAddresses'])->name('addresses.get');
-Route::get('event/get-templates/{id?}', [EventActionCrudController::class, 'getTemplates'])->name('templates.get');
-Route::get('event/get-recipents/{id?}', [EventActionCrudController::class, 'getRecipents'])->name('recipents.get');
-Route::get('event/get-variables', [EventVariableCrudController::class, 'getVariables'])->name('variable.get');
+Route::get('contact/get-address/{id?}', [ContactCrudController::class, 'getAddresses'])
+    ->middleware('can:contact.list')
+    ->name('addresses.get');
+Route::get('event/get-templates/{id?}', [EventActionCrudController::class, 'getTemplates'])
+    ->middleware('can:event.list')
+    ->name('templates.get');
+Route::get('event/get-recipents/{id?}', [EventActionCrudController::class, 'getRecipents'])
+    ->middleware('can:event.list')
+    ->name('recipents.get');
+Route::get('event/get-variables', [EventVariableCrudController::class, 'getVariables'])
+    ->middleware('can:event.list')
+    ->name('variable.get');
 // Route::post('quote/change-price', [QuoteLineCrudController::class, 'changePrice'])->name('change-price');
 // Route::post('order/update-order', [OrderLineCrudController::class, 'updateOrder'])->name('update-order-info');
 Route::get('disks', function () {
@@ -329,15 +362,23 @@ Route::get('disks', function () {
 |----------------------------------------------------------------------------
 */
 Route::get('system-config', [SystemConfigurationCrudController::class, 'showConfig'])
+    ->middleware('can:system-configuration.list')
     ->name('system-config.update');
 Route::put('system-config', [SystemConfigurationCrudController::class, 'updateConfig']);
 Route::get('get-page-data', [SystemConfigurationCrudController::class, 'getPageData'])
+    ->middleware('can:system-configuration.list')
     ->name('page-data.get');
 
-Route::post('campaign-store', [CampaignCrudController::class, 'store'])->name('admin.campaign.store');
-Route::put('campaign-update/{campaign?}', [CampaignCrudController::class, 'update'])->name('admin.campaign.update');
+Route::post('campaign-store', [CampaignCrudController::class, 'store'])
+    ->middleware('can:campaign.create')
+    ->name('admin.campaign.store');
+Route::put('campaign-update/{campaign?}', [CampaignCrudController::class, 'update'])
+    ->middleware('can:campaign.update')
+    ->name('admin.campaign.update');
 
 // Image add to bulk-products
-Route::get('products/bulk-image-update', [BulkProductImageUpdateController::class, 'imageForBulkProducts']);
+Route::get('products/bulk-image-update', [BulkProductImageUpdateController::class, 'imageForBulkProducts'])
+    ->middleware('can:product.add-image-to-products');
 Route::post('products/bulk-image-update', [BulkProductImageUpdateController::class, 'updateProductImages'])
+    ->middleware('can:product.add-image-to-products')
     ->name('products.bulk-image.update');

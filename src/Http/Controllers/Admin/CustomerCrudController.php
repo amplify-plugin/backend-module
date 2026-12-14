@@ -351,7 +351,9 @@ class CustomerCrudController extends BackpackCustomCrudController
                 'tab' => 'Additional',
                 'placeholder' => 'Select a customer group',
                 'options' => (fn($query) => $query->orderBy('group_name')->get()),
-            ], [
+            ],
+
+            [
                 'name' => 'warehouse_seq_code',
                 'label' => 'Warehouse seq code',
                 'type' => 'text',

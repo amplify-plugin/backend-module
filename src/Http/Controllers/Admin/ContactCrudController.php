@@ -12,6 +12,7 @@ use Amplify\System\Backend\Models\AccountTitle;
 use Amplify\System\Backend\Models\Contact;
 use Amplify\System\Backend\Models\Customer;
 use Amplify\System\Backend\Models\CustomerAddress;
+use Amplify\System\Backend\Models\CustomerGroup;
 use Amplify\System\Backend\Models\CustomerPermission;
 use Amplify\System\Backend\Models\Event;
 use Amplify\System\Backend\Models\Role;
@@ -447,76 +448,91 @@ class ContactCrudController extends BackpackCustomCrudController
             ]);
 
             CRUD::addField([
-                'name' => 'contactLogins',
-                'type' => 'relationship',
-                'entity' => 'backendContactLogins',
-                'label' => 'Assign Customers',
-                'tab' => 'Login Manager',
-                'subfields' => [
-                    [
-                        'name' => 'customer_id',
-                        'label' => 'Customer',
-                        'type' => 'contact_customer_assign',
-                        'attribute' => 'customer_name',
-                        'model' => Customer::class,
-                        'data_source' => backpack_url('contact/fetch/assignable-customer'),
-                        'method' => 'post',
-                        'pivot' => false,
-                        'delay' => 500,
-                        'allows_null' => true,
-                        'include_all_form_fields' => true,
-                        'placeholder' => 'Type customer name, code, id',
-                        'minimum_input_length' => 2,
-                        'attributes' => [
-                            'class' => 'contact_customer_assign',
-                        ],
-
-                    ],
-                    [
-                        'name' => 'warehouse_id',
-                        'label' => 'Warehouse',
-                        'entity' => 'warehouse',
-                        'type' => 'relationship',
-                        'placeholder' => 'Select an default warehouse',
-                        'wrapper' => [
-                            'class' => 'form-group col-md-6',
-                        ],
-                        'options' => (fn($query) => $query->orderBy('name')->get()),
-                    ],
-                    [
-                        'name' => 'customer_address_id',
-                        'entity' => 'customerAddress',
-                        'label' => 'Default ShipTo',
-                        'placeholder' => 'Select an default ship to address',
-                        'type' => 'relationship',
-                        'wrapper' => [
-                            'class' => 'form-group col-md-6',
-                        ],
-                        'options' => (fn($query) => $query->orderBy('address_name')->get()),
-                    ],
-                    [
-                        'name' => 'roles',
-                        'label' => 'Current Role(s)',
-                        'type' => 'select2_from_array',
-                        'options' => [],
-                        'allows_null' => false,
-                        'fake' => true,
-                        'allows_multiple' => true,
-                    ],
-                    [
-                        'name' => 'permissions',
-                        'label' => 'Permissions',
-                        'type' => 'permission',
-                        'attribute' => 'name',
-                        'fake' => true,
-                        'model' => CustomerPermission::class,
-                        'options' => function () {
-                            return CustomerPermission::where('guard_name', Contact::AUTH_GUARD)
-                                ->orderBy('name', 'ASC')->pluck('name', 'id')->toArray();
-                        },
-                    ],
-                ],
+                'label' => 'Customer Group',
+                'name' => 'customer_group_id',
+                'type' => 'select2',
+                'entity' => 'customerGroup',
+                'model' => CustomerGroup::class,
+                'attribute' => 'group_name',
+                'ajax' => true,
+                'tab' => 'Additional',
+                'placeholder' => 'Select a customer group',
+                'options' => (fn($query) => $query->orderBy('group_name')->get()),
             ]);
+
+
+
+//            CRUD::addField([
+//                'name' => 'contactLogins',
+//                'type' => 'relationship',
+//                'entity' => 'backendContactLogins',
+//                'label' => 'Assign Customers',
+//                'tab' => 'Login Manager',
+//                'subfields' => [
+//                    [
+//                        'name' => 'customer_id',
+//                        'label' => 'Customer',
+//                        'type' => 'contact_customer_assign',
+//                        'attribute' => 'customer_name',
+//                        'model' => Customer::class,
+//                        'data_source' => backpack_url('contact/fetch/assignable-customer'),
+//                        'method' => 'post',
+//                        'pivot' => false,
+//                        'delay' => 500,
+//                        'allows_null' => true,
+//                        'include_all_form_fields' => true,
+//                        'placeholder' => 'Type customer name, code, id',
+//                        'minimum_input_length' => 2,
+//                        'attributes' => [
+//                            'class' => 'contact_customer_assign',
+//                        ],
+//
+//                    ],
+//                    [
+//                        'name' => 'warehouse_id',
+//                        'label' => 'Warehouse',
+//                        'entity' => 'warehouse',
+//                        'type' => 'relationship',
+//                        'placeholder' => 'Select an default warehouse',
+//                        'wrapper' => [
+//                            'class' => 'form-group col-md-6',
+//                        ],
+//                        'options' => (fn($query) => $query->orderBy('name')->get()),
+//                    ],
+//                    [
+//                        'name' => 'customer_address_id',
+//                        'entity' => 'customerAddress',
+//                        'label' => 'Default ShipTo',
+//                        'placeholder' => 'Select an default ship to address',
+//                        'type' => 'relationship',
+//                        'wrapper' => [
+//                            'class' => 'form-group col-md-6',
+//                        ],
+//                        'options' => (fn($query) => $query->orderBy('address_name')->get()),
+//                    ],
+//                    [
+//                        'name' => 'roles',
+//                        'label' => 'Current Role(s)',
+//                        'type' => 'select2_from_array',
+//                        'options' => [],
+//                        'allows_null' => false,
+//                        'fake' => true,
+//                        'allows_multiple' => true,
+//                    ],
+//                    [
+//                        'name' => 'permissions',
+//                        'label' => 'Permissions',
+//                        'type' => 'permission',
+//                        'attribute' => 'name',
+//                        'fake' => true,
+//                        'model' => CustomerPermission::class,
+//                        'options' => function () {
+//                            return CustomerPermission::where('guard_name', Contact::AUTH_GUARD)
+//                                ->orderBy('name', 'ASC')->pluck('name', 'id')->toArray();
+//                        },
+//                    ],
+//                ],
+//            ]);
         }
 
         CRUD::addField([
@@ -1089,6 +1105,11 @@ class ContactCrudController extends BackpackCustomCrudController
                 )
                 ->orderBy('customer_name'),
         ]);
+    }
+
+    protected function fetchContact()
+    {
+        return $this->fetch(get_class($this->crud->getModel()));
     }
 
     public function fetchAssignableCustomer(Request $request)

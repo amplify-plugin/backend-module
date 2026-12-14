@@ -5,6 +5,7 @@ namespace Amplify\System\Backend\Http\Controllers\Admin;
 use Amplify\System\Abstracts\BackpackCustomCrudController;
 use Amplify\System\Backend\Http\Requests\CustomerGroupRequest;
 use Amplify\System\Backend\Models\Category;
+use Amplify\System\Backend\Models\Contact;
 use Amplify\System\Backend\Models\Customer;
 use Amplify\System\Backend\Models\CustomerGroup;
 use Amplify\System\Backend\Models\User;
@@ -237,6 +238,20 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 'multiple' => true,
             ],
         ]);
+
+        if (config('amplify.basic.enable_multi_customer_manage')) {
+            CRUD::addField(            [
+                'label' => 'Contacts',
+                'type' => 'select2_from_ajax_multiple',
+                'name' => 'contacts',
+                'attribute' => 'name',
+                'model' => Contact::class,
+                'data_source' => backpack_url('contact/fetch/contact'),
+                'method' => 'POST',
+                // 'tab' => 'Basic Info',
+                'multiple' => true,
+            ]);
+        }
     }
 
     /**

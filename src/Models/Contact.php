@@ -146,6 +146,11 @@ class Contact extends Authenticatable implements Auditable, MessageableInterface
         return $this->belongsTo(AccountTitle::class);
     }
 
+    public function customerGroup(): BelongsTo
+    {
+        return $this->belongsTo(CustomerGroup::class);
+    }
+
     public function ownRoles(): BelongsToMany
     {
         $relation = $this->morphToMany(

@@ -41,7 +41,7 @@ class CustomerOrderController extends Controller
             throw ValidationException::withMessages(['file' => 'The file field is required.']);
         }
 
-        $filePath = $file->storeAs('public/quick_order', $file->hashName());
+        $filePath = $file->storeAs('public/quick_order', $request->storedFileName());
         $fileExtension = strtoupper((string) $file->extension());
 
         $readerType = match ($fileExtension) {

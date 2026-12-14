@@ -18,7 +18,7 @@ class QuickOrderController extends Controller
             abort(422, 'The file field is required.');
         }
 
-        $filePath = $file->storeAs('public/quick_order', $file->hashName());
+        $filePath = $file->storeAs('public/quick_order', $request->storedFileName());
         $readerType = $this->spreadsheetReaderType($file->extension());
 
         $fileData = Excel::toCollection(new QuickOrderImport, $filePath, 'local', $readerType);

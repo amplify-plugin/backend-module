@@ -14,6 +14,10 @@ class ServerInfoController extends Controller
 {
     public function __invoke(): View|Application|Factory|array|\Illuminate\Contracts\Foundation\Application
     {
+        if (! backpack_user()?->isAdmin()) {
+            abort(403);
+        }
+
         $path = base_path(); // Laravel project root
 
         $total = disk_total_space($path);

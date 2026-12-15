@@ -381,7 +381,7 @@ class SystemConfigurationSeeder extends Seeder
                     'name' => 'payment',
                     'type' => 'string',
                     'option' => 'gateways.cenpos.merchant_id',
-                    'value' => '400002917',
+                    'value' => '',
                 ],
                 [
                     'name' => 'payment',
@@ -393,13 +393,13 @@ class SystemConfigurationSeeder extends Seeder
                     'name' => 'payment',
                     'type' => 'string',
                     'option' => 'gateways.cenpos.cenpos_encrypted_mid',
-                    'value' => 'UyaLhXyggZhyyxbnAzVYKg==',
+                    'value' => '',
                 ],
                 [
                     'name' => 'payment',
                     'type' => 'string',
                     'option' => 'gateways.cenpos.secret_key',
-                    'value' => '799b27ae1463be856e1c54aa760b2c21ef3fe276d41067c38ce9cd7b8476aec3',
+                    'value' => '',
                 ],
             ],
             'erp' => [
@@ -457,7 +457,7 @@ class SystemConfigurationSeeder extends Seeder
                     'name' => 'erp',
                     'type' => 'string',
                     'option' => 'configurations.facts-erp.password',
-                    'value' => 'mwd1$SQ',
+                    'value' => '',
                 ],
                 [
                     'name' => 'erp',
@@ -584,7 +584,7 @@ class SystemConfigurationSeeder extends Seeder
                     'name' => 'email',
                     'type' => 'string',
                     'option' => 'mailers.smtp.password',
-                    'value' => '659c031b49bca2',
+                    'value' => '',
                 ],
                 [
                     'name' => 'email',
@@ -615,7 +615,7 @@ class SystemConfigurationSeeder extends Seeder
                     'name' => 'email',
                     'type' => 'string',
                     'option' => 'mailers.sendmail.password',
-                    'value' => '659c031b49bca2',
+                    'value' => '',
                 ],
                 [
                     'name' => 'email',
@@ -646,7 +646,7 @@ class SystemConfigurationSeeder extends Seeder
                     'name' => 'email',
                     'type' => 'string',
                     'option' => 'mailers.mailgun.password',
-                    'value' => '659c031b49bca2',
+                    'value' => '',
                 ],
                 [
                     'name' => 'email',

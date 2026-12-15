@@ -26,4 +26,26 @@ class OrderFileRequest extends FormRequest
             'file' => ['required', 'file', 'mimes:csv,txt,xls,xlsx', 'max:2048'],
         ];
     }
+
+    public function storedFileName(): string
+    {
+        $file = $this->file('file');
+        $extension = strtolower((string) $file?->extension());
+
+        if (! in_array($extension, ['csv', 'txt', 'xls', 'xlsx'], true)) {
+            $extension = 'csv';
+        }
+
+        $original = pathinfo((string) $file?->getClientOriginalName(), PATHINFO_FILENAME);
+        $original = str_replace("\0", '', $original);
+        $safeName = preg_replace('/[^A-Za-z0-9_-]+/', '-', $original) ?? '';
+        $safeName = trim((string) $safeName, '-_.');
+        $safeName = substr($safeName, 0, 80);
+
+        if ($safeName === '') {
+            $safeName = 'order-file';
+        }
+
+        return $safeName.'-'.time().'.'.$extension;
+    }
 }

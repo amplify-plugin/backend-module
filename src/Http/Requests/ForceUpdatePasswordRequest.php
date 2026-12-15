@@ -2,6 +2,7 @@
 
 namespace Amplify\System\Backend\Http\Requests;
 
+use Amplify\System\Backend\Models\User;
 use Amplify\System\Helpers\SecurityHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,10 +13,14 @@ class ForceUpdatePasswordRequest extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
-        // only allow updates if the user is logged in
-        return backpack_auth()->check();
+        $user = $this->route('user');
+        $currentUser = backpack_user();
+
+        return $currentUser
+            && $user instanceof User
+            && (int) $user->id === (int) $currentUser->id;
     }
 
     /**

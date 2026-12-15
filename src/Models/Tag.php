@@ -29,11 +29,11 @@ class Tag extends Model
         return $query->where('type', $type)->ordered();
     }
 
-    public function scopeContaining(Builder $query, string $name, $locale = null): Builder
+    public function scopeContaining(Builder $query, string $name, $_locale = null): Builder
     {
-        $locale = $locale ?? app()->getLocale();
+        $needle = addcslashes(mb_strtolower($name, 'UTF-8'), '%_\\');
 
-        return $query->whereRaw('lower(`name`)', 'like', '%'.mb_strtolower($name).'%');
+        return $query->whereRaw('lower(`name`) LIKE ? ESCAPE ?', ['%'.$needle.'%', '\\']);
     }
 
     /**

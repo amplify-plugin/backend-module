@@ -4,8 +4,11 @@ namespace Amplify\System\Backend\Http\Controllers\Payments;
 
 use Amplify\System\Backend\Models\CustomerCreditCard;
 use Amplify\System\Payment\CenPos\PaymentService;
-use Illuminate\Routing\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class CenposController extends Controller
 {
@@ -27,9 +30,7 @@ class CenposController extends Controller
                 'card_list' => $cardList,
             ], 200);
         } catch (\Throwable $th) {
-            return response()->json([
-                'message' => $th->getMessage(),
-            ], 500);
+            return $this->failedResponse($th, 'Unable to load saved cards.');
         }
     }
 
@@ -57,14 +58,46 @@ class CenposController extends Controller
                 $res = (new PaymentService)->addCard($payload);
             }
 
-            if ($res['Result'] == 0) {
+            if (($res['Result'] ?? null) == 0 && isset($res['CenposToken'])) {
                 return response()->json(['card_token' => $res['CenposToken']], 200);
             }
 
-            return response()->json(['message' => ($res['CenposMessage'] ?? $res['message']) ?? 'Something went wrong.'], 500);
+            return $this->failedResponse(
+                new \RuntimeException($this->safeGatewayMessage($res['CenposMessage'] ?? $res['message'] ?? null)),
+                'Unable to save the card.'
+            );
         } catch (\Throwable $th) {
-            return response()->json(['message' => $th->getMessage()], 500);
+            return $this->failedResponse($th, 'Unable to save the card.');
         }
+    }
+
+    private function failedResponse(\Throwable $exception, string $message): JsonResponse
+    {
+        $reference = (string) Str::uuid();
+
+        Log::error($message, [
+            'reference' => $reference,
+            'exception' => $exception::class,
+            'at' => $exception->getFile().':'.$exception->getLine(),
+            'reason' => $this->safeGatewayMessage($exception->getMessage()),
+        ]);
+
+        return response()->json([
+            'message' => $message,
+            'reference' => $reference,
+        ], 500);
+    }
+
+    private function safeGatewayMessage(mixed $message): string
+    {
+        $message = is_scalar($message) ? trim((string) $message) : '';
+        $hasCardNumber = preg_match('/\d(?:[ -]*\d){11,}/', $message) === 1;
+
+        if ($message === '' || strlen($message) > 300 || $hasCardNumber) {
+            return 'Card request could not be completed.';
+        }
+
+        return $message;
     }
 
     public function getCreditCards($customer_code)
@@ -76,7 +109,7 @@ class CenposController extends Controller
                     'CustomerNumber' => $card->customer_number,
                     'NameOnCard' => $card->name,
                     'TokenID' => $card->id,
-                    'LastFourOfCard' => substr($card->number, -4),
+                    'LastFourOfCard' => (string) $card->last_four,
                     'CustomerBillingAddress' => $card->billing_address,
                     'CustomerMailAddress' => $card->customer_email,
                     'CustomerZipcode' => $card->zip_code,
@@ -89,15 +122,23 @@ class CenposController extends Controller
 
     public function addCreditCard($card)
     {
-        $cardExists = CustomerCreditCard::where([
-            'customer_number' => $card['customer_number'],
-            'number' => $card['number'],
-        ])->exists();
+        $digits = preg_replace('/\D/', '', (string) ($card['number'] ?? '')) ?? '';
 
-        if ($cardExists) {
+        if (strlen($digits) < 12 || strlen($digits) > 19) {
+            abort(422, 'Card number is not valid.');
+        }
+
+        $fingerprint = hash_hmac('sha256', $digits, (string) config('app.key'));
+
+        $existingCard = CustomerCreditCard::where([
+            'customer_number' => $card['customer_number'],
+            'number_hash' => $fingerprint,
+        ])->first();
+
+        if ($existingCard) {
             return [
                 'Result' => 0,
-                'CenposToken' => uniqid(),
+                'CenposToken' => $existingCard->id,
                 'CenposMessage' => 'Payment successfull.',
             ];
         }
@@ -105,9 +146,11 @@ class CenposController extends Controller
         $creditCard = CustomerCreditCard::create([
             'customer_number' => $card['customer_number'],
             'name' => $card['name'],
-            'number' => $card['number'],
+            'number' => '',
+            'number_hash' => $fingerprint,
+            'last_four' => substr($digits, -4),
             'expiry' => $card['expiry'],
-            'cvc' => $card['cvc'],
+            'cvc' => '',
             'customer_email' => $card['customer_email'],
             'billing_address' => $card['billing_address'],
             'zip_code' => $card['zip_code'],

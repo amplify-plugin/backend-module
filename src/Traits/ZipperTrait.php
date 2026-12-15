@@ -3,7 +3,9 @@
 namespace Amplify\System\Backend\Traits;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ZipArchive;
@@ -37,7 +39,7 @@ trait ZipperTrait
 
                 return 'success';
             } catch (\Throwable $th) {
-                return $th->getMessage();
+                return $this->backupFailed($th);
             }
         }
 
@@ -81,7 +83,20 @@ trait ZipperTrait
 
             return 'success';
         } catch (\Throwable $th) {
-            return $th->getMessage();
+            return $this->backupFailed($th);
         }
+    }
+
+    private function backupFailed(\Throwable $exception): string
+    {
+        $reference = (string) Str::uuid();
+
+        Log::error('Unable to create the storage backup.', [
+            'reference' => $reference,
+            'exception' => $exception::class,
+            'at' => $exception->getFile().':'.$exception->getLine(),
+        ]);
+
+        return 'Unable to create the storage backup.';
     }
 }

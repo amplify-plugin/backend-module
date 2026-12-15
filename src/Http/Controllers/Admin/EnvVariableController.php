@@ -34,6 +34,10 @@ class EnvVariableController extends BackpackCustomCrudController
         CRUD::setEntityNameStrings('env-variable', 'env-variables');
 
         $this->envPath = app()->environmentFilePath();
+
+        if (! backpack_user()?->isAdmin()) {
+            CRUD::denyAccess(['list', 'create', 'update', 'delete']);
+        }
     }
 
     /**
@@ -45,6 +49,10 @@ class EnvVariableController extends BackpackCustomCrudController
      */
     protected function setupListOperation()
     {
+        if (! backpack_user()?->isAdmin()) {
+            return;
+        }
+
         $this->crud->removeButton('create');
         $this->crud->setListView('backend::pages.editor');
         $this->data['header'] = <<<'HTML'
@@ -65,6 +73,10 @@ HTML;
      */
     protected function store(EnvVariableUpdateRequest $request)
     {
+        if (! backpack_user()?->isAdmin()) {
+            abort(403);
+        }
+
         $code = $request->validated('content', '');
 
         $backupPath = $this->envPath.'.backup';

@@ -48,7 +48,11 @@ class Notification extends Model implements Auditable
     public function dismissAllButton($crud)
     {
         if (backpack_user()->unreadNotifications()->count()) {
-            return '<a href="'.route('crud.notification.dismissall').'" class="btn btn-default ladda-button">Dismiss All</a>';
+            return $this->notificationPostButton(
+                route('crud.notification.dismissall'),
+                'btn btn-default ladda-button',
+                'Dismiss All'
+            );
         }
     }
 
@@ -58,7 +62,19 @@ class Notification extends Model implements Auditable
             return '';
         }
 
-        return '<a href="'.route('crud.notification.dismiss', ['notification_id' => $this->id]).'" class="btn btn-xs btn-default ladda-button">Dismiss</a>';
+        return $this->notificationPostButton(
+            route('crud.notification.dismiss', ['notification_id' => $this->id]),
+            'btn btn-xs btn-default ladda-button',
+            'Dismiss'
+        );
+    }
+
+    private function notificationPostButton(string $url, string $class, string $label): string
+    {
+        return '<form method="POST" action="'.e($url).'" class="d-inline">'
+            .'<input type="hidden" name="_token" value="'.e(csrf_token()).'">'
+            .'<button type="submit" class="'.e($class).'">'.e($label).'</button>'
+            .'</form>';
     }
 
     public function actionButton()

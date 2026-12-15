@@ -220,12 +220,14 @@ class Product extends Model implements ContractsAuditable
     public function statusPublish()
     {
         if ($this->status == 'draft') {
-            return '<a class="btn btn-sm btn-link pr-0" href="'
-                .route('product.status-update',
-                    ['product' => $this->id, 'status' => 'published', 'previous_status' => $this->status])
-                .'" title="Make Publish">
-                    <i class="la la-check-circle"></i> Publish
-                  </a>';
+            return $this->statusPostButton(
+                'product.status-update',
+                ['product' => $this->id, 'status' => 'published', 'previous_status' => $this->status],
+                'btn btn-sm btn-link pr-0',
+                'la la-check-circle',
+                'Publish',
+                'Make Publish'
+            );
         }
     }
 
@@ -236,12 +238,14 @@ class Product extends Model implements ContractsAuditable
     public function statusUnpublish()
     {
         if ($this->status == 'published') {
-            return '<a class="btn btn-sm btn-link pr-0" href="'
-                .route('product.status-update',
-                    ['product' => $this->id, 'status' => 'draft', 'previous_status' => $this->status])
-                .'" title="Make Unpublish">
-                    <i class="las la-times-circle"></i> Unpublish
-                  </a>';
+            return $this->statusPostButton(
+                'product.status-update',
+                ['product' => $this->id, 'status' => 'draft', 'previous_status' => $this->status],
+                'btn btn-sm btn-link pr-0',
+                'las la-times-circle',
+                'Unpublish',
+                'Make Unpublish'
+            );
         }
     }
 
@@ -251,12 +255,14 @@ class Product extends Model implements ContractsAuditable
     public function statusPublishExit()
     {
         if ($this->status == 'draft') {
-            return '<a class="btn btn-info" href="'
-                .route('product.status-update',
-                    ['product' => $this->id, 'status' => 'published', 'previous_status' => $this->status])
-                .'" title="Make Publish">
-                    <i class="la la-check-circle"></i> Publish & Exit
-                  </a>';
+            return $this->statusPostButton(
+                'product.status-update',
+                ['product' => $this->id, 'status' => 'published', 'previous_status' => $this->status],
+                'btn btn-info',
+                'la la-check-circle',
+                'Publish & Exit',
+                'Make Publish'
+            );
         }
     }
 
@@ -285,20 +291,33 @@ class Product extends Model implements ContractsAuditable
                     : 'incomplete'
                 : 'incomplete';
 
-            return '<a class="btn btn-sm btn-link pr-0" href="'
-                .route('product.remove.archive',
-                    ['product' => $this->id, 'status' => $status, 'previous_status' => $this->status])
-                .'" title="Remove From Archive">
-                    <i class="la la-archive"></i>  Remove From Archive
-                  </a>';
-        } else {
-            return '<a class="btn btn-sm btn-link pr-0" href="'
-                .route('product.status-update',
-                    ['product' => $this->id, 'status' => 'archived', 'previous_status' => $this->status])
-                .'" title="Make Archive">
-                    <i class="la la-archive"></i> Archive
-                  </a>';
+            return $this->statusPostButton(
+                'product.remove.archive',
+                ['product' => $this->id, 'status' => $status, 'previous_status' => $this->status],
+                'btn btn-sm btn-link pr-0',
+                'la la-archive',
+                'Remove From Archive',
+                'Remove From Archive'
+            );
         }
+
+        return $this->statusPostButton(
+            'product.status-update',
+            ['product' => $this->id, 'status' => 'archived', 'previous_status' => $this->status],
+            'btn btn-sm btn-link pr-0',
+            'la la-archive',
+            'Archive',
+            'Make Archive'
+        );
+    }
+
+    private function statusPostButton(string $routeName, array $parameters, string $class, string $icon, string $label, string $title): string
+    {
+        return '<form method="POST" action="'.e(route($routeName, $parameters)).'" class="d-inline">'
+            .'<input type="hidden" name="_token" value="'.e(csrf_token()).'">'
+            .'<button type="submit" class="'.e($class).'" title="'.e($title).'">'
+            .'<i class="'.e($icon).'"></i> '.e($label)
+            .'</button></form>';
     }
 
     /**

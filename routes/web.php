@@ -118,12 +118,12 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
         'as' => 'crud.notification.unreadcount',
         'middleware' => 'can:notification.list',
     ]);
-    Route::get('notification/dismissall', [
+    Route::post('notification/dismissall', [
         'uses' => 'NotificationCrudController@dismissAll',
         'as' => 'crud.notification.dismissall',
         'middleware' => 'can:notification.update',
     ]);
-    Route::get('notification/{notification_id}/dismiss', [
+    Route::post('notification/{notification_id}/dismiss', [
         'uses' => 'NotificationCrudController@dismiss',
         'as' => 'crud.notification.dismiss',
         'middleware' => 'can:notification.update',
@@ -201,15 +201,15 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     Route::crud('cart', 'CartCrudController');
 });
 
-Route::get('failed-job/{id}/retry', [FailedJobCrudController::class, 'retry']);
+Route::post('failed-job/{id}/retry', [FailedJobCrudController::class, 'retry']);
 /*
 |--------------------------------------------------------------------------
 | Site active/deactivate routes
 |--------------------------------------------------------------------------
 */
 Route::controller(SiteCrudController::class)->prefix('site')->group(function () {
-    Route::get('{id}/deactivate', 'deactivate');
-    Route::get('{id}/activate', 'activate');
+    Route::post('{id}/deactivate', 'deactivate');
+    Route::post('{id}/activate', 'activate');
 });
 
 /*
@@ -276,11 +276,11 @@ Route::controller(ProductCrudController::class)->prefix('product')->group(functi
     Route::post('sku/create', 'storeSKUProduct')->middleware('can:product.update');
     Route::post('sku/update', 'updateSKUProduct')->middleware('can:product.update');
     Route::group(['as' => 'product.'], function () {
-        Route::get(
+        Route::post(
             'status-update/{product}/{status}/{previous_status}',
             'statusUpdate'
         )->middleware('can:product.publish')->name('status-update');
-        Route::get(
+        Route::post(
             'remove-from-archive/{product}/{status}/{previous_status}',
             'statusUpdate'
         )->middleware('can:product.publish')->name('remove.archive');
@@ -305,7 +305,7 @@ Route::controller(CustomerGroupCrudController::class)->prefix('customer-group')-
 |--------------------------------------------------------------------------
 */
 
-Route::get('page/{page}/publish/{status}', [PageCrudController::class, 'publish'])
+Route::post('page/{page}/publish/{status}', [PageCrudController::class, 'publish'])
     ->middleware('can:page.update');
 
 /*

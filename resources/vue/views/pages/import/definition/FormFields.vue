@@ -243,7 +243,6 @@
                     <tbody>
                     <tr v-for="(column, index) in $parent.columnNames">
                         <td data-label="Input Field Name" class="col-sl">
-                            {{ index + 1 }}
                             <input
                                 :id="`input_column_${index}`"
                                 type="text"

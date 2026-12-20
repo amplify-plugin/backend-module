@@ -50,14 +50,22 @@ class CustomerGroup extends Model implements Auditable
     {
         return $this->hasMany(Customer::class);
     }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class);
+    }
+
     public function pricingRules(): HasOne
     {
         return $this->hasOne(PricingRule::class);
     }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
     }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'customer_group_user')

@@ -9,6 +9,7 @@ import CKEditor from 'ckeditor4-vue';
 import DataTable from 'laravel-vue-datatable';
 import FileManager from './modules/file-manager/init';
 import './componentRegister';
+import registerSelectProducts from './views/components/select-products/mount';
 import EasyEditor from './views/components/EasyEditor.vue';
 import {applyCkeditorDefaults} from '../js/ckeditor/build-config';
 
@@ -29,6 +30,8 @@ applyCkeditorDefaults(CKEditor.component);
 Vue.use(CKEditor);
 Vue.use(DataTable);
 Vue.use(FileManager, { store });
+
+registerSelectProducts(Vue);
 
 const app = new Vue({
     el: '#app',

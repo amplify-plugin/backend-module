@@ -38,6 +38,8 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     // custom admin routes
     Route::crud('attribute', 'AttributeCrudController');
     Route::crud('category', 'CategoryCrudController');
+    Route::post('select-products/search', 'SelectProductsController@search')->name('select-products.search');
+    Route::post('select-products/category/{category}', 'SelectProductsController@store')->name('select-products.store');
     Route::crud('contact', 'ContactCrudController');
     Route::crud('customer', 'CustomerCrudController');
     Route::crud('product', 'ProductCrudController');

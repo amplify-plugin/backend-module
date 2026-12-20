@@ -274,7 +274,6 @@ export default {
         'axios_url',
         'locale',
         'active_tab',
-        'show_order_quantity_config_tab',
         'use_product_specific_detail_page',
         'query_string',
         'can_publish',
@@ -437,13 +436,8 @@ export default {
                     hash: 'features-and-specifications',
                     hasError: false,
                 },
+                ExtraData: { title: 'Extra Data', hash: 'extra-data', hasError: false },
             };
-
-            if (this.show_order_quantity_config_tab) {
-                Object.assign(tabs, {
-                    ExtraData: { title: 'Extra Data', hash: 'extra-data', hasError: false },
-                });
-            }
 
             return this.onlyPermittedTabs(tabs);
         },

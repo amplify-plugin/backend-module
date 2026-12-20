@@ -53,7 +53,6 @@
                     method="{{ $crud->getCurrentOperation() === 'update' ? 'put' : 'post' }}"
                     locale="{{ request('locale', 'en') }}"
                     active_tab="{{ $activeTab }}"
-                    show_order_quantity_config_tab="{{ $show_order_quantity_config_tab }}"
                     can_publish="{{ backpack_user()->can(['product.publish']) }}"
                     customer_groups="{{ json_encode($customer_groups) }}"
                     :tab_permissions="@js($tab_permissions ?? [])"

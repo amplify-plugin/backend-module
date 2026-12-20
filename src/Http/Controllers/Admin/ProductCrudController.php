@@ -699,7 +699,6 @@ class ProductCrudController extends BackpackCustomCrudController
             return $item;
         });
         $this->data['all_document_types'] = DocumentType::orderBy('name')->get();
-        $this->data['show_order_quantity_config_tab'] = config('amplify.pim.use_minimum_order_quantity') && ! $this->crud->entry?->has_sku;
         $this->data['use_master_sku'] = config('amplify.pim.use_master_sku', false);
         $this->data['tab_permissions'] = $this->productTabPermissions();
 
@@ -751,10 +750,8 @@ class ProductCrudController extends BackpackCustomCrudController
         CRUD::field('archived_at')->type('hidden')->tab('BasicInfo');
         CRUD::field('published_at')->type('hidden')->tab('BasicInfo');
 
-        if ($this->data['show_order_quantity_config_tab']) {
-            CRUD::field('min_order_qty')->tab('ExtraData');
-            CRUD::field('qty_interval')->tab('ExtraData');
-        }
+        CRUD::field('min_order_qty')->tab('ExtraData');
+        CRUD::field('qty_interval')->tab('ExtraData');
         CRUD::field('flags[availability]')->tab('ExtraData');
         CRUD::field('flags[price]')->tab('ExtraData');
         CRUD::field('flags[special]')->tab('ExtraData');

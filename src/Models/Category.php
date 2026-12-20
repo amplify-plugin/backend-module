@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as ContractsAuditable;
@@ -88,6 +89,43 @@ class Category extends Model implements ContractsAuditable
             return new static($item);
 
         }, DB::select($sql, [$leafId])));
+    }
+
+    public static function descendantsCount(array $ids = []): Collection
+    {
+        if (empty($ids)) {
+            return collect();
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $query = "
+        with recursive descendants as (
+            select
+                id as root_id,
+                id as category_id
+            from categories
+            where id in ($placeholders)
+
+            union all
+
+            select
+                d.root_id,
+                c.id as category_id
+            from categories c
+            inner join descendants d on c.parent_id = d.category_id
+        )
+        select
+            c.*,
+            count(d.category_id) - 1 as descendants_count
+        from descendants d
+        inner join categories c on c.id = d.root_id
+        group by c.id
+    ";
+
+        return static::hydrate(DB::select($query, $ids))->each(function ($category) {
+            $category->setAttribute('descendants_count', (int) $category->descendants_count);
+        });
     }
 
     /*

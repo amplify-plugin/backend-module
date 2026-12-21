@@ -268,16 +268,6 @@ Route::get('page/{page}/publish/{status}', [PageCrudController::class, 'publish'
 
 /*
 |--------------------------------------------------------------------------
-| File manger related routes
-|--------------------------------------------------------------------------
-*/
-Route::controller(AlexusmaiFileManagerController::class)->prefix('filemanager')->group(function () {
-    Route::get('/', 'index')->name('alexusmai-filemanager');
-    Route::get('/popup/{input_id}', 'popup')->name('alexusmai-filemanager-popup');
-});
-
-/*
-|--------------------------------------------------------------------------
 | Server Information
 |--------------------------------------------------------------------------
 */

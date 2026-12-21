@@ -553,7 +553,7 @@ trait HasBackendMenu
         $sidebar->item('File Manager')
             ->icon('la la-files-o')
             ->can('file-manager.list')
-            ->url(backpack_url('filemanager'));
+            ->url(backpack_url('file-manager'));
 
         $sidebar->group('Event')
             ->icon('las la-calendar')

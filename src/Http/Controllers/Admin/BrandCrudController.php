@@ -36,7 +36,7 @@ class BrandCrudController extends BackpackCustomCrudController
     public function setup(): void
     {
         CRUD::setModel(Brand::class);
-        CRUD::setRoute(config('backpack.base.route_prefix').'/brand');
+        CRUD::setRoute(config('backpack.base.route_prefix') . '/brand');
         CRUD::setEntityNameStrings('brand', 'brands');
         CRUD::enableBulkActions();
         CRUD::addButton('top', 'bulk_archive', 'view', 'crud::buttons.bulk_archive');
@@ -45,14 +45,14 @@ class BrandCrudController extends BackpackCustomCrudController
 
     protected function setupCustomRoutes($segment, $routeName, $controller)
     {
-        Route::post($segment.'/bulk-archive', [
-            'as' => $routeName.'.bulk-archive',
-            'uses' => $controller.'@bulkArchive',
+        Route::post($segment . '/bulk-archive', [
+            'as' => $routeName . '.bulk-archive',
+            'uses' => $controller . '@bulkArchive',
             'operation' => 'bulkArchive',
         ]);
-        Route::post($segment.'/bulk-publish', [
-            'as' => $routeName.'.bulk-publish',
-            'uses' => $controller.'@bulkPublish',
+        Route::post($segment . '/bulk-publish', [
+            'as' => $routeName . '.bulk-publish',
+            'uses' => $controller . '@bulkPublish',
             'operation' => 'bulkPublish',
         ]);
     }
@@ -71,8 +71,8 @@ class BrandCrudController extends BackpackCustomCrudController
                 'type' => 'dropdown',
                 'label' => 'Featured',
             ],
-            fn () => ['0' => 'No', '1' => 'Yes'],
-            fn ($value) => $this->crud->addClause('where', 'featured', '=', $value)
+            fn() => ['0' => 'No', '1' => 'Yes'],
+            fn($value) => $this->crud->addClause('where', 'featured', '=', $value)
         );
 
         CRUD::addFilter(
@@ -81,7 +81,7 @@ class BrandCrudController extends BackpackCustomCrudController
                 'type' => 'select2',
                 'label' => 'Status',
             ],
-            fn () => ['published' => 'Published', 'archived' => 'Archived'],
+            fn() => ['published' => 'Published', 'archived' => 'Archived'],
             function ($value) {
                 if ($value === 'archived') {
                     $this->crud->addClause('onlyTrashed');
@@ -99,7 +99,7 @@ class BrandCrudController extends BackpackCustomCrudController
             'name' => 'featured',
             'label' => 'Featured',
             'type' => 'custom_html',
-            'value' => fn ($entity) => $entity->featured
+            'value' => fn($entity) => $entity->featured
                 ? "<i class='la la-check text-success' title='True'></i>"
                 : "<i class='la la-times text-danger' title='False'></i>",
         ]);
@@ -116,7 +116,7 @@ class BrandCrudController extends BackpackCustomCrudController
             'name' => 'deleted_at',
             'label' => 'Status',
             'type' => 'custom_html',
-            'value' => fn ($model) => $model->deleted_at
+            'value' => fn($model) => $model->deleted_at
                 ? '<span class="rounded border border-danger text-danger px-3 py-2">Archived</span>'
                 : '<span class="rounded border border-success text-success px-3 py-2">Published</span>',
         ]);
@@ -131,28 +131,30 @@ class BrandCrudController extends BackpackCustomCrudController
     {
         CRUD::setValidation(BrandRequest::class);
 
-        CRUD::addField([
-            'name' => 'title',
-            'label' => 'Title',
-            'type' => 'text',
-            'tab' => 'Basic',
-        ]);
-
-        CRUD::addField([
-            'name' => 'featured',
-            'label' => 'Featured Brand',
-            'type' => 'boolean',
-            'tab' => 'Basic',
-        ]);
-
-        CRUD::addField([
-            'label' => 'Logo Image',
-            'name' => 'image',
-            'type' => 'browse',
-            'attributes' => ['id' => 'image'],
-            'crop' => true,
-            'aspect_ratio' => 1,
-            'tab' => 'Basic',
+        CRUD::addFields([
+            [
+                'name' => 'title',
+                'label' => 'Title',
+                'type' => 'text',
+            ],
+            [
+                'label' => 'Image',
+                'name' => 'image',
+                'type' => 'browse',
+                'attributes' => ['id' => 'image'],
+                'crop' => true,
+                'aspect_ratio' => 1,
+            ],
+            [
+                'name' => 'featured',
+                'label' => 'Featured?',
+                'type' => 'radio',
+                'inline' => true,
+                'options' => [
+                    '1' => 'Yes',
+                    '0' => 'No',
+                ]
+            ]
         ]);
     }
 
@@ -166,18 +168,16 @@ class BrandCrudController extends BackpackCustomCrudController
 
     protected function setupShowOperation(): void
     {
-        CRUD::column('id')->type('number')->thousands_sep('');
+        CRUD::column('id');
         CRUD::column('title');
         CRUD::column('slug');
-
         CRUD::addColumn([
             'name' => 'image',
             'type' => 'image',
             'width' => '200px',
             'height' => 'auto',
         ]);
-
-        CRUD::column('featured')->label('Featured Brand')->type('boolean');
+        CRUD::column('featured')->label('Featured?')->type('boolean');
     }
 
     /**
@@ -186,7 +186,7 @@ class BrandCrudController extends BackpackCustomCrudController
     public function bulkArchive(Request $request)
     {
         $ids = $request->input('entries');
-        if (! empty($ids)) {
+        if (!empty($ids)) {
             return Brand::whereIn('id', $ids)->delete();
         }
     }
@@ -197,7 +197,7 @@ class BrandCrudController extends BackpackCustomCrudController
     public function bulkPublish(Request $request)
     {
         $ids = $request->input('entries');
-        if (! empty($ids)) {
+        if (!empty($ids)) {
             return Brand::withTrashed()->whereIn('id', $ids)->restore();
         }
     }

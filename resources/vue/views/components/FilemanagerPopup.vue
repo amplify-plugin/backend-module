@@ -7,17 +7,24 @@ import allDisksMixin from '../../allDisks.mixin';
 
 export default {
     mixins: [allDisksMixin],
-    props: ['input_id', 'is_multiple', 'options'],
-    computed: {
-        settings() {
-            return {
+    props: {
+        input_id: String,
+        is_multiple: Number,
+        options: {
+            type: Object,
+            default: () => ({
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     Authorization: `Bearer ${window.localStorage.getItem('user-token')}`,
                 },
-                baseUrl: window.location.origin + '/file-manager/',
+                baseUrl: window.location.origin + '/admin/file-manager/',
                 windowsConfig: 2,
-            };
+            }),
+        },
+    },
+    computed: {
+        settings() {
+            return this.options;
         },
     },
     mounted() {

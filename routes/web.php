@@ -201,8 +201,6 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
 
             $request->session()->regenerateToken();
 
-            cacheAll();
-
             return response()->json(['message' => 'Cache clear successfully. You may need to re-logged in.', 'success' => true]);
 
         } catch (Exception $exception) {

@@ -7,7 +7,7 @@ import allDisksMixin from '../../allDisks.mixin';
 
 export default {
     mixins: [allDisksMixin],
-    props: ['input_id', 'is_multiple'],
+    props: ['input_id', 'is_multiple', 'options'],
     computed: {
         settings() {
             return {

@@ -7,7 +7,7 @@
 <div class="input-group">
     <input type="text" name="{{ $field['name'] }}"
         value="{{ old_empty_or_null($field['name'], '') ?? ($field['value'] ?? ($field['default'] ?? '')) }}"
-        data-init-function="bpFieldInitBrowseElement" data-elfinder-trigger-url="{{ url('admin/filemanager/popup') }}"
+        data-init-function="bpFieldInitBrowseElement" data-elfinder-trigger-url="{{ route('fm.popup') }}"
         @include('crud::fields.inc.attributes') @if (!isset($field['readonly']) || $field['readonly']) readonly @endif>
 
     <span class="input-group-append">

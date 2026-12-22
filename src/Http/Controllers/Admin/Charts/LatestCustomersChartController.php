@@ -4,7 +4,6 @@ namespace Amplify\System\Backend\Http\Controllers\Admin\Charts;
 
 use Amplify\System\Backend\Models\Customer;
 use App\Http\Controllers\Admin\Charts\json;
-use Backpack\CRUD\app\Http\Controllers\ChartController;
 use ConsoleTVs\Charts\Classes\Chartjs\Chart;
 
 class LatestCustomersChartController extends ChartController

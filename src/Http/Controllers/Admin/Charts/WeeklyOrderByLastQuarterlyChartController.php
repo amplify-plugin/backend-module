@@ -3,7 +3,6 @@
 namespace Amplify\System\Backend\Http\Controllers\Admin\Charts;
 
 use Amplify\System\Backend\Http\Controllers\Admin\Charts\Traits\OrderDataQuarterlyTrait;
-use Backpack\CRUD\app\Http\Controllers\ChartController;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use ConsoleTVs\Charts\Classes\Chartjs\Chart;
 use Illuminate\Support\Facades\Cache;

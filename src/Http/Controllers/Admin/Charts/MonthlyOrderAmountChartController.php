@@ -3,7 +3,6 @@
 namespace Amplify\System\Backend\Http\Controllers\Admin\Charts;
 
 use Amplify\System\Backend\Models\CustomerOrder;
-use Backpack\CRUD\app\Http\Controllers\ChartController;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Carbon\Carbon;
 use ConsoleTVs\Charts\Classes\Chartjs\Chart;

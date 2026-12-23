@@ -192,9 +192,10 @@
             >
                 <div class="modal-dialog modal-xl" role="document">
                     <div class="modal-content">
-                        <div class="modal-header">
+                        <div class="modal-body">
+                            <div class="mb-3 d-flex align-items-baseline justify-content-between gap-3">
                             <h5 class="modal-title" id="attribute-inline-create-dialog-label">
-                                Set image for category <strong> </strong>
+                                Set image for category
                             </h5>
                             <button
                                 type="button"
@@ -202,35 +203,12 @@
                                 data-dismiss="modal"
                                 @click="modalShade = ''"
                                 aria-label="Close"
+                                id="cancelWidgetAttributesModalBtn"
                             >
                                 <span aria-hidden="true">×</span>
                             </button>
-                        </div>
-                        <div class="modal-body bg-light">
-                            <!-- Default box -->
-                            <div class="card" style="margin-bottom: 0rem !important">
-                                <div class="card-body">
-                                    <div class="col-12 mt-2">
-                                        <div class="card">
-                                            <div class="card-body">
-                                                <file-manager ref="fileManager"></file-manager>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button
-                                type="button"
-                                class="btn btn-secondary"
-                                data-dismiss="modal"
-                                @click="modalShade = ''"
-                                aria-label="Close"
-                                id="cancelWidgetAttributesModalBtn"
-                            >
-                                Cancel
-                            </button>
+                            <file-manager ref="fileManager"/>
                         </div>
                     </div>
                 </div>

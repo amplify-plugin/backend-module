@@ -31,15 +31,15 @@
                     <div class="tab-content p-0">
                         <div class="nav-tabs-custom" id="form_tabs">
                             <component ref="component" :is="activeTab"></component>
-                            <SwitchTabs ref="switchTabs" />
+                            <SwitchTabs ref="switchTabs"/>
                         </div>
                     </div>
                 </div>
 
-                <input type="hidden" name="current_tab" value="basic-info" />
+                <input type="hidden" name="current_tab" value="basic-info"/>
 
                 <div id="saveActions" class="form-group">
-                    <input type="hidden" name="save_action" v-model="actionType" />
+                    <input type="hidden" name="save_action" v-model="actionType"/>
 
                     <div class="btn-group" role="group">
                         <button type="submit" class="btn btn-success">
@@ -49,7 +49,7 @@
                                     actionType = saveAction.active.value;
                                     saveProduct();
                                 "
-                                >{{ saveAction.active.label }}</span
+                            >{{ saveAction.active.label }}</span
                             >
                         </button>
                         <div class="btn-group" role="group">
@@ -116,121 +116,98 @@
             >
                 <div class="modal-dialog modal-xl" role="document">
                     <div class="modal-content">
-                        <!-- Modal Header -->
-                        <div class="modal-header modal-moveable">
-                            <h4 class="modal-title">File Manager</h4>
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                        </div>
-
-                        <!-- Modal body -->
                         <div class="modal-body">
+                            <div class="d-flex justify-content-between gap-3 align-items-baseline modal-moveable">
+                                <h4 class="modal-title">File Manager</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
                             <div class="row">
-                                <div class="col-12">
-                                    <file-manager ref="fileManager"></file-manager>
+                                <div class="col-md-9">
+                                    <file-manager ref="fileManager" :settings="fileManagerSettings"></file-manager>
                                 </div>
-                                <div class="col-12">
-                                    <div class="modal-header border-top rounded-0">
-                                        <h4 class="modal-title">Selected File(s)</h4>
-                                    </div>
-
-                                    <div class="modal-body">
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <div class="rounded">
-                                                    <table
-                                                        class="bg-white table table-striped table-hover nowrap rounded shadow-xs border-xs mt-2 dataTable dtr-inline"
-                                                    >
-                                                        <thead>
-                                                            <tr>
-                                                                <th>#</th>
-                                                                <th>Path</th>
-                                                                <th>View</th>
-                                                                <th>Action</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody
-                                                            v-if="
-                                                                typeof selectedFiles === 'object' &&
-                                                                selectedFiles &&
-                                                                selectedFiles.length
-                                                            "
-                                                        >
-                                                            <tr v-for="(selectedFile, index) in selectedFiles">
-                                                                <td>{{ index + 1 }}</td>
-                                                                <td>{{ selectedFile }}</td>
-                                                                <td class="py-1">
-                                                                    <img
-                                                                        :src="selectedFile"
-                                                                        @error="$root.getDefaultImage"
-                                                                        :alt="selectedFile"
-                                                                        style="height: 47px"
-                                                                    />
-                                                                </td>
-                                                                <td>
-                                                                    <!-- remove path from selectedFiles -->
-                                                                    <button
-                                                                        type="button"
-                                                                        class="btn btn-danger btn-sm"
-                                                                        title="Remove"
-                                                                        @click="
-                                                                            $refs.component.removeSelectedFiles(index)
-                                                                        "
-                                                                    >
-                                                                        <i class="la la-minus"></i>
-                                                                    </button>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                        <tbody
-                                                            v-else-if="
-                                                                typeof selectedFiles === 'string' &&
-                                                                selectedFiles &&
-                                                                selectedFiles.length
-                                                            "
-                                                        >
-                                                            <tr>
-                                                                <td>{{ 1 }}</td>
-                                                                <td>{{ selectedFiles }}</td>
-                                                                <td class="py-1">
-                                                                    <img
-                                                                        :src="selectedFiles"
-                                                                        @error="$root.getDefaultImage"
-                                                                        :alt="selectedFiles"
-                                                                        style="height: 47px"
-                                                                    />
-                                                                </td>
-                                                                <td>
-                                                                    <!-- remove path from selectedFiles -->
-                                                                    <button
-                                                                        type="button"
-                                                                        class="btn btn-danger btn-sm"
-                                                                        title="Remove"
-                                                                        @click="selectedFiles = ''"
-                                                                    >
-                                                                        <i class="la la-minus"></i>
-                                                                    </button>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                        <tbody v-else>
-                                                            <tr>
-                                                                <td colspan="100%" class="bg-light text-center">
-                                                                    No files selected
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
+                                <div class="border-left col-md-3 py-3">
+                                    <ul class="list-group"
+                                        v-if="
+                                            typeof selectedFiles === 'object' &&
+                                            selectedFiles &&
+                                            selectedFiles.length
+                                        ">
+                                        <li class="list-group-item list-group-item-action p-2"
+                                            v-for="(selectedFile, index) in selectedFiles" :key="index">
+                                            <div style="width: 64px; height: 47px">
+                                                <img
+                                                    class="img-thumbnail rounded w-100 h-100 object-fit-contain"
+                                                    :src="selectedFile"
+                                                    @error="$root.getDefaultImage"
+                                                    :alt="selectedFile"
+                                                />
                                             </div>
-                                        </div>
-                                    </div>
+                                            <div>{{ selectedFile }}</div>
+                                            <button
+                                                type="button"
+                                                class="btn btn-danger btn-sm m-0"
+                                                title="Remove"
+                                                @click="$refs.component.removeSelectedFiles(index)">
+                                                <i class="la la-times"></i>
+                                            </button>
+                                        </li>
+                                    </ul>
+
+                                    <!--                                                        <tbody
+
+                                                                                            >
+                                                                                                <tr >
+                                                                                                    <td>{{ index + 1 }}</td>
+                                                                                                    <td></td>
+                                                                                                    <td class="py-1">
+
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        &lt;!&ndash; remove path from selectedFiles &ndash;&gt;
+
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                            <tbody
+                                                                                                v-else-if="
+                                                                                                    typeof selectedFiles === 'string' &&
+                                                                                                    selectedFiles &&
+                                                                                                    selectedFiles.length
+                                                                                                "
+                                                                                            >
+                                                                                                <tr>
+                                                                                                    <td>{{ 1 }}</td>
+                                                                                                    <td>{{ selectedFiles }}</td>
+                                                                                                    <td class="py-1">
+                                                                                                        <img
+                                                                                                            :src="selectedFiles"
+                                                                                                            @error="$root.getDefaultImage"
+                                                                                                            :alt="selectedFiles"
+                                                                                                            style="height: 47px"
+                                                                                                        />
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        &lt;!&ndash; remove path from selectedFiles &ndash;&gt;
+                                                                                                        <button
+                                                                                                            type="button"
+                                                                                                            class="btn btn-danger btn-sm"
+                                                                                                            title="Remove"
+                                                                                                            @click="selectedFiles = ''"
+                                                                                                        >
+                                                                                                            <i class="la la-minus"></i>
+                                                                                                        </button>
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            </tbody>
+                                                                                            <tbody v-else>
+                                                                                                <tr>
+                                                                                                    <td colspan="100%" class="bg-light text-center">
+                                                                                                        No files selected
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            </tbody>-->
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Modal footer -->
-                        <div class="modal-footer modal-moveable">
-                            <button type="button" class="btn btn-light" data-dismiss="modal">Close</button>
                         </div>
                     </div>
                 </div>
@@ -323,6 +300,9 @@ export default {
 
     data() {
         return {
+            fileManagerSettings: {
+                windowsConfig : 1
+            },
             saveAction: {
                 active: {
                     value: 'save_and_back',
@@ -351,8 +331,8 @@ export default {
                 model_codes: JSON.parse(this.model_codes),
                 single_product_page: null,
             },
-            flags : {
-                availability : 'A',
+            flags: {
+                availability: 'A',
                 price: 'D',
                 ship_restriction: ''
             },
@@ -371,9 +351,9 @@ export default {
             tabs: {},
             defaultTabs: {},
             otherTabs: {
-                SKUS: { title: 'SKUS', hash: 'skus' },
-                Products: { title: 'Products', hash: 'products' },
-                Options: { title: 'Options', hash: 'options' },
+                SKUS: {title: 'SKUS', hash: 'skus'},
+                Products: {title: 'Products', hash: 'products'},
+                Options: {title: 'Options', hash: 'options'},
             },
             activeTab: _.cloneDeep(this.active_tab),
             product_classification_id: null,
@@ -424,19 +404,19 @@ export default {
     methods: {
         getAllTabs() {
             let tabs = {
-                BasicInfo: { title: 'Basic Info', hash: 'basic-info', hasError: false },
-                Attributes: { title: 'Attributes', hash: 'attributes', hasError: false },
-                Pricing: { title: 'Pricing', hash: 'pricing', hasError: false },
-                Media: { title: 'Media', hash: 'media', hasError: false },
-                Documents: { title: 'Documents', hash: 'documents', hasError: false },
-                SEO: { title: 'SEO', hash: 'seo', hasError: false },
+                BasicInfo: {title: 'Basic Info', hash: 'basic-info', hasError: false},
+                Attributes: {title: 'Attributes', hash: 'attributes', hasError: false},
+                Pricing: {title: 'Pricing', hash: 'pricing', hasError: false},
+                Media: {title: 'Media', hash: 'media', hasError: false},
+                Documents: {title: 'Documents', hash: 'documents', hasError: false},
+                SEO: {title: 'SEO', hash: 'seo', hasError: false},
                 // Icecat: { title: 'Icecat Info', hash: 'icecat', hasError: false },
                 FeaturesAndSpecifications: {
                     title: 'Features & Specifications',
                     hash: 'features-and-specifications',
                     hasError: false,
                 },
-                ExtraData: { title: 'Extra Data', hash: 'extra-data', hasError: false },
+                ExtraData: {title: 'Extra Data', hash: 'extra-data', hasError: false},
             };
 
             return this.onlyPermittedTabs(tabs);
@@ -488,7 +468,7 @@ export default {
             this.activeTab = this.resolveActiveTab(requestedTab);
             let customerGroups = JSON.parse(this.customer_groups);
             this.customer_group_price_list = customerGroups.map((ele) => {
-                return { ...ele, price: '' };
+                return {...ele, price: ''};
             });
             this.manufacturers = JSON.parse(this.all_manufacturers);
             this.brands = JSON.parse(this.all_brands);
@@ -512,9 +492,9 @@ export default {
                 this.productData.has_sku = false;
                 this.productData = {
                     ...this.productData,
-                    ...{ product_image: product_image },
-                    ...{ product_classification: {} },
-                    ...{ product_classification_id: null },
+                    ...{product_image: product_image},
+                    ...{product_classification: {}},
+                    ...{product_classification_id: null},
                 };
                 if (this.productData.product_type === 'normal') {
                     this.productData.has_sku === '' ? (this.productData.has_sku = false) : null;
@@ -562,7 +542,7 @@ export default {
             this.processQueryString();
 
             if (typeof this.productData.flags === 'object' && !Array.isArray(this.productData.flags) && this.productData.flags !== null) {
-                this.flags = { ...this.flags, ...this.productData.flags };
+                this.flags = {...this.flags, ...this.productData.flags};
             }
 
         },
@@ -587,15 +567,15 @@ export default {
                 group_name: group.group_name ?? '',
                 group_items: Array.isArray(group.group_items)
                     ? group.group_items.map((item) => ({
-                          name: item.name ?? '',
-                          value: item.value ?? '',
-                      }))
+                        name: item.name ?? '',
+                        value: item.value ?? '',
+                    }))
                     : [],
             }));
         },
 
         fetchProductClassification(id = null) {
-            let params = { id };
+            let params = {id};
             axios
                 .post('/admin/product/fetch/product-classification', params)
                 .then((response) => {
@@ -674,7 +654,7 @@ export default {
                     boolean_titles:
                         _.isEmpty(ele.boolean_true) && _.isEmpty(ele.boolean_false)
                             ? null
-                            : { true: ele.boolean_true, false: ele.boolean_false },
+                            : {true: ele.boolean_true, false: ele.boolean_false},
                     enums: _.isEmpty(ele.enums) ? null : ele.enums.map((ele) => ele.name),
                     is_required: 0,
                 });
@@ -835,7 +815,7 @@ export default {
         saveProductImage(id, product_image_id) {
             axios[product_image_id ? 'put' : 'post'](
                 `${this.productImageUrl}` + (product_image_id ? `/${product_image_id}` : ''),
-                { ...this.productData.product_image, ...{ product_id: id } },
+                {...this.productData.product_image, ...{product_id: id}},
             )
                 .then((res) => {
                     /*new Noty({
@@ -950,39 +930,39 @@ export default {
 
             !_.isEmpty(this.productData.product_classification)
                 ? axios
-                      .post(`/admin/product/fetch/product-option?${qs}`)
-                      .then((response) => {
-                          this.classificationOptions = response.data.productClassification;
-                          let classificationOptionsIds = [];
-                          if (response.data.productClassification.length > 0) {
-                              response.data.productClassification.map((option) => {
-                                  classificationOptionsIds.push(option.id);
-                              });
-                          }
+                    .post(`/admin/product/fetch/product-option?${qs}`)
+                    .then((response) => {
+                        this.classificationOptions = response.data.productClassification;
+                        let classificationOptionsIds = [];
+                        if (response.data.productClassification.length > 0) {
+                            response.data.productClassification.map((option) => {
+                                classificationOptionsIds.push(option.id);
+                            });
+                        }
 
-                          let optionalSelectedOptions = [];
-                          if (response.data.product.length > 0) {
-                              response.data.product.map((option) => {
-                                  if (!classificationOptionsIds.includes(option.id)) {
-                                      optionalSelectedOptions.push(option);
-                                  }
-                              });
-                          }
-                          this.optionalSelectedOptions = this.method === 'post' ? [] : optionalSelectedOptions ?? [];
+                        let optionalSelectedOptions = [];
+                        if (response.data.product.length > 0) {
+                            response.data.product.map((option) => {
+                                if (!classificationOptionsIds.includes(option.id)) {
+                                    optionalSelectedOptions.push(option);
+                                }
+                            });
+                        }
+                        this.optionalSelectedOptions = this.method === 'post' ? [] : optionalSelectedOptions ?? [];
 
-                          let optionalOptions = [];
-                          if (response.data.all.length > 0) {
-                              response.data.all.map((option) => {
-                                  if (!classificationOptionsIds.includes(option.id)) {
-                                      optionalOptions.push(option);
-                                  }
-                              });
-                          }
-                          this.optionalOptions = optionalOptions;
-                      })
-                      .finally(() => {
-                          this.loader = false;
-                      })
+                        let optionalOptions = [];
+                        if (response.data.all.length > 0) {
+                            response.data.all.map((option) => {
+                                if (!classificationOptionsIds.includes(option.id)) {
+                                    optionalOptions.push(option);
+                                }
+                            });
+                        }
+                        this.optionalOptions = optionalOptions;
+                    })
+                    .finally(() => {
+                        this.loader = false;
+                    })
                 : false;
         },
 
@@ -1042,7 +1022,7 @@ export default {
                         document.querySelector(`[href = '#tab_${tab}']`).click();
                     }, 100);
 
-                    this.validationErrors = { product_classifications: ['Please choose product classifications'] };
+                    this.validationErrors = {product_classifications: ['Please choose product classifications']};
                 }
             }
         },
@@ -1075,7 +1055,7 @@ export default {
                     setTimeout(() => {
                         document.querySelector(`[href = '#tab_${tab}']`).click();
                     }, 100);
-                    this.validationErrors = { product_code: ['Please insert into product code'] };
+                    this.validationErrors = {product_code: ['Please insert into product code']};
                 }
             }
         },

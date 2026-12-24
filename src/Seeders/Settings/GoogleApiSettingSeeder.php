@@ -90,6 +90,17 @@ class GoogleApiSettingSeeder extends Seeder
                     'hint' => 'Note: This credentials is used to access analytics reports'
                 ],
             ],
+            [
+                'option' => 'google_analytics_property_id',
+                'value' => null,
+                'type' => 'string',
+                'field' => [
+                    'name' => 'value',
+                    'type' => 'text',
+                    'label' => 'Google Analytics Property ID',
+                    'hint' => 'Note: This credentials is used to access analytics reports'
+                ],
+            ],
 
         ];
     }

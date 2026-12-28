@@ -125,33 +125,51 @@
                                 <div class="col-md-9">
                                     <file-manager ref="fileManager" :settings="fileManagerSettings"></file-manager>
                                 </div>
-                                <div class="border-left col-md-3 py-3">
-                                    <ul class="list-group"
-                                        v-if="
-                                            typeof selectedFiles === 'object' &&
-                                            selectedFiles &&
-                                            selectedFiles.length
-                                        ">
-                                        <li class="list-group-item list-group-item-action p-2"
-                                            v-for="(selectedFile, index) in selectedFiles" :key="index">
-                                            <div style="width: 64px; height: 47px">
+                                <div class="border-left col-md-3 py-3 fm-selection-panel">
+                                    <div class="fm-selection-title">
+                                        Selected
+                                        <span v-if="selectedFileItems.length">({{ selectedFileItems.length }})</span>
+                                    </div>
+                                    <div v-if="selectedFileItems.length" class="fm-selection-list">
+                                        <div
+                                            class="fm-selection-card"
+                                            v-for="(selectedFile, index) in selectedFileItems"
+                                            :key="selectedFile + '-' + index"
+                                        >
+                                            <div class="fm-selection-preview">
+                                                <span
+                                                    v-if="isPreviewableImage(selectedFile) && !previewLoaded[selectedFile]"
+                                                    class="spinner-border spinner-border-sm text-secondary fm-selection-spinner"
+                                                    role="status"
+                                                ></span>
                                                 <img
-                                                    class="img-thumbnail rounded w-100 h-100 object-fit-contain"
-                                                    :src="selectedFile"
-                                                    @error="$root.getDefaultImage"
-                                                    :alt="selectedFile"
+                                                    v-if="isPreviewableImage(selectedFile)"
+                                                    :src="selectedFilePreview(selectedFile)"
+                                                    :alt="selectedFileName(selectedFile)"
+                                                    @load="markPreviewLoaded(selectedFile)"
+                                                    @error="onSelectedFilePreviewError($event, selectedFile)"
                                                 />
+                                                <div v-else class="fm-selection-file">
+                                                    <i class="la la-file"></i>
+                                                </div>
                                             </div>
-                                            <div>{{ selectedFile }}</div>
+                                            <div class="fm-selection-name" :title="selectedFile">
+                                                {{ selectedFileName(selectedFile) }}
+                                            </div>
                                             <button
                                                 type="button"
-                                                class="btn btn-danger btn-sm m-0"
+                                                class="btn btn-sm bg-danger rounded-circle p-1 fm-selection-remove"
                                                 title="Remove"
-                                                @click="$refs.component.removeSelectedFiles(index)">
+                                                aria-label="Remove"
+                                                @click="removeSelectedPreview(index)"
+                                            >
                                                 <i class="la la-times"></i>
                                             </button>
-                                        </li>
-                                    </ul>
+                                        </div>
+                                    </div>
+                                    <div v-else class="fm-selection-empty">
+                                        Select a file to preview it here.
+                                    </div>
 
                                     <!--                                                        <tbody
 
@@ -384,6 +402,7 @@ export default {
                 previous_tab_id: '',
             },
             selectedFiles: [],
+            previewLoaded: {},
             manufacturers: [],
             brands: [],
             timer: null,
@@ -401,7 +420,116 @@ export default {
         }
     },
 
+    computed: {
+        selectedFileItems() {
+            if (Array.isArray(this.selectedFiles)) {
+                return this.selectedFiles.filter(Boolean);
+            }
+
+            if (typeof this.selectedFiles === 'string' && this.selectedFiles.length) {
+                return [this.selectedFiles];
+            }
+
+            return [];
+        },
+    },
+
     methods: {
+        selectedFileName(file) {
+            if (!file) {
+                return 'Selected file';
+            }
+
+            try {
+                const path = String(file).split('?')[0];
+                return decodeURIComponent(path.split('/').pop() || 'Selected file');
+            } catch (_error) {
+                return 'Selected file';
+            }
+        },
+
+        selectedFileExtension(file) {
+            const name = this.selectedFileName(file).toLowerCase();
+            const parts = name.split('.');
+            return parts.length > 1 ? parts.pop() : '';
+        },
+
+        isPreviewableImage(file) {
+            return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(this.selectedFileExtension(file));
+        },
+
+        selectedFilePath(file) {
+            if (!file) {
+                return null;
+            }
+
+            const value = String(file);
+            const disk = this.$store?.state?.fm?.left?.selectedDisk;
+            const disks = this.$refs.component?.all_disks || {};
+            const baseUrl = disk && disks[disk] ? disks[disk].url : null;
+
+            if (baseUrl && value.indexOf(baseUrl) === 0) {
+                return value.slice(baseUrl.length).replace(/^\/+/, '');
+            }
+
+            if (!/^https?:\/\//i.test(value)) {
+                return value.replace(/^\/+/, '');
+            }
+
+            try {
+                return decodeURIComponent(new URL(value).pathname.replace(/^\/+/, ''));
+            } catch (_error) {
+                return null;
+            }
+        },
+
+        selectedFilePreview(file) {
+            const value = String(file || '');
+
+            if (/^https?:\/\//i.test(value)) {
+                return value;
+            }
+
+            const disk = this.$store?.state?.fm?.left?.selectedDisk;
+            const disks = this.$refs.component?.all_disks || {};
+            const baseUrl = disk && disks[disk] ? disks[disk].url : null;
+
+            if (baseUrl) {
+                return `${baseUrl.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+            }
+
+            return value;
+        },
+
+        markPreviewLoaded(file) {
+            this.previewLoaded = {
+                ...this.previewLoaded,
+                [file]: true,
+            };
+        },
+
+        onSelectedFilePreviewError(event, file) {
+            const image = event.target;
+            image.dataset.previewFallback = 'placeholder';
+            image.src = this.$root.config?.fallback_image || '';
+            image.onerror = null;
+            this.markPreviewLoaded(file);
+        },
+
+        removeSelectedPreview(index) {
+            if (Array.isArray(this.selectedFiles)) {
+                if (this.$refs.component && typeof this.$refs.component.removeSelectedFiles === 'function') {
+                    this.$refs.component.removeSelectedFiles(index);
+                    return;
+                }
+
+                this.selectedFiles.splice(index, 1);
+                return;
+            }
+
+            this.selectedFiles = '';
+        },
+
         getAllTabs() {
             let tabs = {
                 BasicInfo: {title: 'Basic Info', hash: 'basic-info', hasError: false},
@@ -1279,5 +1407,108 @@ export default {
     .modal-header {
         margin-left: 28px;
     }
+}
+
+#filemanagerModal .modal-dialog {
+    max-height: calc(100vh - 1rem);
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+#filemanagerModal .modal-content,
+#filemanagerModal .modal-body {
+    max-height: calc(100vh - 1rem);
+}
+
+#filemanagerModal .modal-body > .row {
+    align-items: flex-start;
+}
+
+.fm-selection-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 140px);
+    min-height: 280px;
+    overflow: hidden;
+}
+
+.fm-selection-title {
+    flex: 0 0 auto;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.fm-selection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.fm-selection-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px;
+    background: #fff;
+}
+
+.fm-selection-preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    padding: 4px;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.fm-selection-remove {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+    font-weight: 900;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.fm-selection-spinner {
+    position: absolute;
+}
+
+.fm-selection-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.fm-selection-file {
+    color: #6b7280;
+    font-size: 24px;
+}
+
+.fm-selection-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fm-selection-empty {
+    color: #6b7280;
+    font-size: 13px;
+    padding: 24px 8px;
+    text-align: center;
 }
 </style>

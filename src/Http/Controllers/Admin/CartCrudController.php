@@ -3,6 +3,7 @@
 namespace Amplify\System\Backend\Http\Controllers\Admin;
 
 use Amplify\System\Backend\Models\Cart;
+use Amplify\System\Backend\Models\CartItem;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 
@@ -50,13 +51,15 @@ class CartCrudController extends CrudController
                 $this->crud->addClause('where', 'status', $value);
             });
 
+        $this->crud->query->withCount('cartItems');
+
         CRUD::column('contact_id');
         CRUD::column('status');
-        CRUD::column('cartItems_count')->label('Items');
-        CRUD::column('sub_total');
-        CRUD::column('tax_amount');
-        CRUD::column('ship_charge');
-        CRUD::column('total');
+        CRUD::column('cart_items_count')->label('Items')->type('number')->searchLogic(false);
+        CRUD::column('sub_total')->type('number')->decimals(2);
+        CRUD::column('tax_amount')->type('number')->decimals(2);
+        CRUD::column('ship_charge')->type('number')->decimals(2);
+        CRUD::column('total')->type('number')->decimals(2);
         CRUD::column('currency');
         CRUD::column('created_at');
         CRUD::column('updated_at');
@@ -70,6 +73,8 @@ class CartCrudController extends CrudController
      */
     protected function setupShowOperation()
     {
+        $this->crud->query->with('cartItems.warehouse');
+
         CRUD::addColumns([
             [
                 'name' => 'contact_id',
@@ -114,113 +119,78 @@ class CartCrudController extends CrudController
                 'type' => 'datetime',
             ],
             [
-            'name' => 'cartItems',
-            'type' => 'table-related',
-            'label' => 'Items',
-            'columns' => [
-                [
-                    'name' => 'id',
-                    'type' => 'text',
-                    'label' => '#',
-                ],
-                [
-                    'name' => 'product_id',
-                    'type' => 'text',
-                    'label' => 'Product ID',
-                ],
-                [
-                    'name' => 'product_code',
-                    'type' => 'text',
-                    'label' => 'Product Code',
-                ],
-                [
-                    'name' => 'warehouse_id',
-                    'type' => 'text',
-                    'label' => 'Warehouse ID',
-                ],
-                [
-                    'name' => 'product_warehouse_code',
-                    'type' => 'text',
-                    'label' => 'Warehouse Code',
-                ],
-                [
-                    'name' => 'quantity',
-                    'type' => 'text',
-                    'label' => 'Quantity',
-                ],
-                [
-                    'name' => 'uom',
-                    'type' => 'text',
-                    'label' => 'UoM',
-                ],
-                [
-                    'name' => 'unitprice',
-                    'type' => 'text',
-                    'label' => 'Unit Price',
-                ],
-                [
-                    'name' => 'subtotal',
-                    'type' => 'text',
-                    'label' => 'SubTotal',
-                ],
-                [
-                    'name' => 'address_id',
-                    'type' => 'text',
-                    'label' => 'Address Id',
-                ],
-                [
-                    'name' => 'product_name',
-                    'type' => 'text',
-                    'label' => 'Product Name',
-                ],
-                [
-                    'name' => 'product_back_order',
-                    'type' => 'text',
-                    'label' => 'Back Ordered',
-                ],
-                [
-                    'name' => 'product_image',
-                    'type' => 'text',
-                    'label' => 'Product Image',
-                ],
-                [
-                    'name' => 'source_type',
-                    'type' => 'text',
-                    'label' => 'Source Type',
-                ],
-                [
-                    'name' => 'source',
-                    'type' => 'text',
-                    'label' => 'Source',
-                ],
-                [
-                    'name' => 'expiry_date',
-                    'type' => 'text',
-                    'label' => 'Expiry Date',
-                ],
-                [
-                    'name' => 'additional_info',
-                    'type' => 'text',
-                    'label' => 'Additional',
-                ],
-                [
-                    'name' => 'error',
-                    'type' => 'text',
-                    'label' => 'Error',
-                ],
-                [
-                    'name' => 'created_at',
-                    'type' => 'text',
-                    'label' => 'Created',
-                ],
-                [
-                    'name' => 'updated_at',
-                    'type' => 'text',
-                    'label' => 'Updated',
+                'name' => 'cartItems',
+                'type' => 'table-related',
+                'label' => 'Items',
+                'columns' => [
+                    [
+                        'name' => 'product_image',
+                        'type' => 'image',
+                        'label' => 'Image',
+                        'alt' => 'product_name',
+                        'function' => fn (CartItem $item) => $item->product_image ?: $item->product?->productImage?->main,
+                    ],
+                    [
+                        'name' => 'product_code',
+                        'type' => 'closure',
+                        'label' => 'Product Code',
+                        'function' => fn (CartItem $item) => e($item->product_code),
+                    ],
+                    [
+                        'name' => 'product_name',
+                        'type' => 'closure',
+                        'label' => 'Name',
+                        'function' => fn (CartItem $item) => e($item->product_name ?: $item->product?->product_name),
+                    ],
+                    [
+                        'name' => 'unitprice',
+                        'type' => 'closure',
+                        'label' => 'Unit Price',
+                        'function' => fn (CartItem $item) => $this->formatItemAmount($item->unitprice),
+                    ],
+                    [
+                        'name' => 'quantity',
+                        'type' => 'closure',
+                        'label' => 'Quantity',
+                        'function' => fn (CartItem $item) => trim($this->formatQuantity($item->quantity).' '.e($item->uom)),
+                    ],
+                    [
+                        'name' => 'subtotal',
+                        'type' => 'closure',
+                        'label' => 'Sub Total',
+                        'function' => fn (CartItem $item) => $this->formatItemAmount($item->subtotal),
+                    ],
+                    [
+                        'name' => 'warehouse',
+                        'type' => 'closure',
+                        'label' => 'Warehouse',
+                        'function' => fn (CartItem $item) => e($item->warehouse?->name ?: '-'),
+                    ],
                 ],
             ],
-        ]
         ]);
     }
 
+    private function formatQuantity(mixed $quantity): string
+    {
+        if (! is_numeric($quantity)) {
+            return '-';
+        }
+
+        return rtrim(rtrim(number_format((float) $quantity, 6, '.', ','), '0'), '.');
+    }
+
+    private function formatItemAmount(mixed $amount): string
+    {
+        if (! is_numeric($amount)) {
+            return '-';
+        }
+
+        $currencyCode = $this->crud->getCurrentEntry()?->currency;
+        if (! $currencyCode || ! config("amplify.constant.currency.{$currencyCode}")) {
+            $currencyCode = null;
+        }
+
+        return currency_format(value: $amount, code: $currencyCode, withSymbol: true);
+    }
 }

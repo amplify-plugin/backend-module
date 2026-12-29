@@ -152,7 +152,7 @@ class CartCrudController extends CrudController
                         'name' => 'quantity',
                         'type' => 'closure',
                         'label' => 'Quantity',
-                        'function' => fn (CartItem $item) => trim($this->formatQuantity($item->quantity).' '.e($item->uom)),
+                        'function' => fn (CartItem $item) => $this->formatQuantity($item->quantity),
                     ],
                     [
                         'name' => 'subtotal',

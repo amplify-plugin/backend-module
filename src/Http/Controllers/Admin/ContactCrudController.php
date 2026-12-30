@@ -1096,14 +1096,9 @@ class ContactCrudController extends BackpackCustomCrudController
         return $this->fetch([
             'model' => Customer::class,
             'searchable_attributes' => ['customer_name', 'customer_code', 'id', 'email', 'phone'],
-            'paginate' => 10, // items to show per page
             'searchOperator' => 'LIKE',
-            'query' => fn($model) => $model
-                ->select(
-                    'id', 'customer_name', 'customer_code',
-                    DB::raw('CONCAT(customer_name," - ",customer_code) AS display_name')
-                )
-                ->orderBy('customer_name'),
+            'append_attributes' => 'display_name',
+            'query' => fn($model) => $model->orderBy('customer_name'),
         ]);
     }
 

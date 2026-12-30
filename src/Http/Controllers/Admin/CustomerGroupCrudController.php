@@ -54,17 +54,19 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
     {
         CRUD::addColumns([
             [
-                'name' => 'id',
-                'label' => 'ID',
-                'type' => 'number',
-            ],
-            [
                 'name' => 'group_name',
                 'label' => 'Name',
             ],
             [
                 'name' => 'group_code',
                 'label' => 'Code',
+            ],
+            [
+                'name' => 'category_id',
+                'label' => 'Catalog',
+                'type' => 'relationship',
+                'entity' => 'category',
+                'attribute' => 'category_name'
             ],
 //            [
 //                'name' => 'group_pricing_type',
@@ -81,7 +83,7 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 'type' => 'relationship',
                 'entity' => 'users',
                 'attribute' => 'name',
-            ]
+            ],
         ]);
     }
 
@@ -103,20 +105,17 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 'name' => 'group_name',
                 'label' => 'Name',
                 'type' => 'text',
-                // 'tab' => 'Basic Info'
             ],
             [
                 'name' => 'group_code',
                 'label' => 'Code',
                 'type' => 'text',
-                // 'tab' => 'Basic Info'
             ],
             [
                 'name' => 'group_pricing_type',
                 'label' => 'Pricing Option',
                 'type' => 'hidden',
                 'default' => 'no-pricing-shown',
-                // 'tab' => 'Basic Info',
                 'options' => CustomerGroup::CUSTOMER_GROUP_PRICING_TYPE,
             ],
             [
@@ -126,7 +125,6 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 'options' => Category::query()
                     ->whereNull('categories.parent_id')
                     ->get()->pluck('category_name', 'id')->toArray(),
-                // 'tab' => 'Basic Info',
                 'default' => config('amplify.sayt.default_catalog'),
                 'hint' => 'Note: Leave blank, system will use default catalog on run time.',
             ],
@@ -136,7 +134,6 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 'type' => 'relationship',
                 'entity' => 'users',
                 'attribute' => 'name',
-                // 'tab' => 'Basic Info',
             ],
 
             /*[
@@ -234,13 +231,12 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 'model' => Customer::class,
                 'data_source' => backpack_url('contact/fetch/customer'),
                 'method' => 'POST',
-                // 'tab' => 'Basic Info',
                 'multiple' => true,
             ],
         ]);
 
         if (config('amplify.basic.enable_multi_customer_manage')) {
-            CRUD::addField(            [
+            CRUD::addField([
                 'label' => 'Contacts',
                 'type' => 'select2_from_ajax_multiple',
                 'name' => 'contacts',
@@ -356,6 +352,32 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
                 ]
             ]
         ]);
+
+        if (config('amplify.basic.enable_multi_customer_manage')) {
+            CRUD::addColumn([
+                'label' => 'Contacts',
+                'type' => 'table-related',
+                'name' => 'contacts',
+                'entity' => 'contacts',
+                'columns' => [
+                    [
+                        'name' => 'name',
+                        'label' => 'Name',
+                        'type' => 'text',
+                    ],
+                    [
+                        'name' => 'email',
+                        'label' => 'Email',
+                        'type' => 'email',
+                    ],
+                    [
+                        'name' => 'phone',
+                        'label' => 'phone',
+                        'type' => 'text'
+                    ],
+                ]
+            ]);
+        }
 
 //        $this->data['customer_group_data'] = $this->crud->model
 //            ->with(
@@ -579,38 +601,6 @@ class CustomerGroupCrudController extends BackpackCustomCrudController
 //        }
 //        OrderValueDiscountDetail::insert($orderValueDiscountDetails);
 //    }
-
-    public function fetchCustomerList(): JsonResponse
-    {
-        $search = trim(request()->search);
-        $customer_group_id = trim(request()->customer_group_id);
-        $paginatePerPage = request()->pagination['resultsPerPage'] ?? 12;
-        $customers = Customer::query();
-
-        if (!empty($search)) {
-            $customers = $customers->where('customer_group_id', '!=', $customer_group_id)->orWhereNull('customer_group_id')->where('customer_name', 'LIKE', "%{$search}%")
-                ->orWhere('email', 'LIKE', "%{$search}%");
-
-        } elseif (!empty($customer_group_id)) {
-            $customers = $customers->where('customer_group_id', $customer_group_id);
-        }
-
-        $customers = $customers->select(['id', 'customer_code', 'customer_name', 'email', 'phone'])
-            ->paginate($paginatePerPage);
-
-        return response()->json($customers);
-    }
-
-    public function addCustomerToGroup(): JsonResponse
-    {
-        $response = Customer::whereId(request()->customer_id)->update([
-            'customer_group_id' => request()->group_id,
-        ]);
-
-        return response()->json([
-            'success' => true,
-        ]);
-    }
 
     public function removeCustomerFromGroup(): JsonResponse
     {

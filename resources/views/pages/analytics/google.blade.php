@@ -33,10 +33,10 @@
                 <div class="col-12">
                     <ul class="nav nav-pills nav-justified mb-3" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" href="#overview" data-toggle="tab" role="tab">Overview</a>
+                            <a class="nav-link" href="#overview" data-toggle="tab" role="tab">Overview</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#traffic" data-toggle="tab" role="tab">
+                            <a class="nav-link active" href="#traffic" data-toggle="tab" role="tab">
                                 Traffic
                             </a>
                         </li>
@@ -54,13 +54,15 @@
                         </li>
                     </ul>
                     <div class="tab-content" style="border:none !important;">
-                        <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                        <div class="tab-pane fade" id="overview" role="tabpanel">
                             <div class="d-flex gap-3 flex-wrap">
                                 @dump(config('amplify.google'))
                             </div>
+                            @include(backpack_view('inc.widgets'), [ 'widgets' => app('widgets')->where('section', 'overview')->toArray() ])
                         </div>
-                        <div class="tab-pane fade" id="traffic" role="tabpanel">
-                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded" style="border-left-width: 3px !important;">
+                        <div class="tab-pane fade show active" id="traffic" role="tabpanel">
+                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded"
+                                 style="border-left-width: 3px !important;">
                                 <h5 class="border-bottom pb-2">Visitors Traffic Sources</h5>
                                 <p>
                                     How people found the site. GA4 sorts every visit into a channel
@@ -68,9 +70,11 @@
                                     / medium (like “google / organic” or “newsletter / email”).
                                 </p>
                             </div>
+                            @include(backpack_view('inc.widgets'), [ 'widgets' => app('widgets')->where('section', 'traffic')->toArray() ])
                         </div>
                         <div class="tab-pane fade" id="pages" role="tabpanel">
-                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded" style="border-left-width: 3px !important;">
+                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded"
+                                 style="border-left-width: 3px !important;">
                                 <h5 class="border-bottom pb-2">Visiting Pages</h5>
                                 <p>
                                     <b>Most viewed pages</b> shows every page people looked at.
@@ -78,9 +82,11 @@
                                     that has to make a good first impression.
                                 </p>
                             </div>
+                            @include(backpack_view('inc.widgets'), [ 'widgets' => app('widgets')->where('section', 'pages')->toArray() ])
                         </div>
                         <div class="tab-pane fade" id="audience" role="tabpanel">
-                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded" style="border-left-width: 3px !important;">
+                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded"
+                                 style="border-left-width: 3px !important;">
                                 <h5 class="border-bottom pb-2">Visitors Traffic Sources</h5>
                                 <p>
                                     How people found the site. GA4 sorts every visit into a channel
@@ -88,9 +94,11 @@
                                     / medium (like “google / organic” or “newsletter / email”).
                                 </p>
                             </div>
+                            @include(backpack_view('inc.widgets'), [ 'widgets' => app('widgets')->where('section', 'audience')->toArray() ])
                         </div>
                         <div class="tab-pane fade" id="events" role="tabpanel">
-                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded" style="border-left-width: 3px !important;">
+                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded"
+                                 style="border-left-width: 3px !important;">
                                 <h5 class="border-bottom pb-2">Visitors Traffic Sources</h5>
                                 <p>
                                     How people found the site. GA4 sorts every visit into a channel
@@ -98,9 +106,11 @@
                                     / medium (like “google / organic” or “newsletter / email”).
                                 </p>
                             </div>
+                            @include(backpack_view('inc.widgets'), [ 'widgets' => app('widgets')->where('section', 'events')->toArray() ])
                         </div>
                         <div class="tab-pane fade" id="tag-manager" role="tabpanel">
-                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded" style="border-left-width: 3px !important;">
+                            <div class="mb-4 w-100 border-left border-primary px-3 py-2 bg-secondary rounded"
+                                 style="border-left-width: 3px !important;">
                                 <h5 class="border-bottom pb-2">Visitors Traffic Sources</h5>
                                 <p>
                                     How people found the site. GA4 sorts every visit into a channel
@@ -119,6 +129,7 @@
                                     Hidden by the settings file (GTM_EXCLUDE_CONTAINER_IDS): GTM-M7W2X7T, GTM-PM2N32B3.
                                 </div>
                             </div>
+                            @include(backpack_view('inc.widgets'), [ 'widgets' => app('widgets')->where('section', 'tag')->toArray() ])
                         </div>
                     </div>
                 </div>

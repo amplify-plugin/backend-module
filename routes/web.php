@@ -16,7 +16,6 @@ use Amplify\System\Backend\Http\Controllers\Admin\ProductCrudController;
 use Amplify\System\Backend\Http\Controllers\Admin\ServerInfoController;
 use Amplify\System\Backend\Http\Controllers\Admin\SiteCrudController;
 use Amplify\System\Backend\Http\Controllers\Admin\SystemConfigurationCrudController;
-use Amplify\System\Backend\Http\Controllers\AlexusmaiFileManagerController;
 use Amplify\System\Cms\Http\Controllers\PageCrudController;
 use Amplify\System\Marketing\Http\Controllers\CampaignCrudController;
 use Amplify\System\Utility\Http\Controllers\FailedJobCrudController;
@@ -65,7 +64,6 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     Route::crud('quote', 'QuoteCrudController');
     Route::crud('invoice', 'InvoiceCrudController');
     Route::crud('payment', 'PaymentCrudController');
-
 
     Route::crud('merchandising-zone', 'MerchandisingZoneCrudController');
     Route::crud('subscriber', 'SubscriberCrudController');
@@ -134,18 +132,30 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
     Route::crud('permission', 'PermissionCrudController');
 
     // ---- Reports ----
-    Route::prefix('charts')->group(function () {
-        Route::get('monthly-order-amount',
-            'Charts\MonthlyOrderAmountChartController@response')->name('charts.monthly-order-amount.index');
-        Route::get('contacts',
-            'Charts\LatestContactsChartController@response')->name('charts.latest-contacts.index');
-        Route::get('customers',
-            'Charts\LatestCustomersChartController@response')->name('charts.latest-customers.index');
-        Route::get('weekly-order-by-quarterly',
-            'Charts\WeeklyOrderByQuarterlyChartController@response')->name('charts.weekly-order-by-quarterly.index');
-        Route::get('weekly-order-by-last-quarterly',
-            'Charts\WeeklyOrderByLastQuarterlyChartController@response')->name('charts.weekly-order-by-last-quarterly.index');
+    Route::prefix('charts')->name('charts.')->group(function () {
+        Route::get('monthly-order-amount', 'Charts\MonthlyOrderAmountChartController@response')
+            ->name('monthly-order-amount.index');
+
+        Route::get('contacts', 'Charts\LatestContactsChartController@response')
+            ->name('latest-contacts.index');
+
+        Route::get('customers', 'Charts\LatestCustomersChartController@response')
+            ->name('latest-customers.index');
+
+        Route::get('weekly-order-by-quarterly', 'Charts\WeeklyOrderByQuarterlyChartController@response')
+            ->name('weekly-order-by-quarterly.index');
+
+        Route::get('weekly-order-by-last-quarterly', 'Charts\WeeklyOrderByLastQuarterlyChartController@response')
+            ->name('weekly-order-by-last-quarterly.index');
+
+
+        Route::prefix('google-analytics')->name('google-analytics.')->group(function () {
+            Route::get('visits-per-channel', 'Charts\GoogleAnalytics\VisitsPerChannelChartController@response')
+                ->name('visits-per-channel.index');
+        });
     });
+    Route::get('table-from-ajax', 'TableFromAjaxController@index')
+        ->name('table-from-ajax.index');
     Route::get('report/{id}/viewreport', 'ReportCrudController@viewReport')->name('admin.report.viewreport');
 
     Route::crud('country', 'CountryCrudController');
@@ -285,7 +295,6 @@ Route::get('event/get-variables', [EventVariableCrudController::class, 'getVaria
 Route::get('disks', function () {
     return config('filesystems.disks');
 });
-
 
 /*
 |----------------------------------------------------------------------------

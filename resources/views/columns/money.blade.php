@@ -1,24 +1,23 @@
-{{-- regular object attribute --}}
+{{-- money column --}}
 @php
-    $column['value'] = $column['value'] ?? data_get($entry, $column['name']);    
-    $column['text'] = $column['default'] ?? '-';
+    $value = $column['value'] ?? data_get($entry, $column['name']);
 
-    if($column['value'] instanceof \Closure) {
-        $column['value'] = $column['value']($entry);
+    if ($value instanceof \Closure) {
+        $value = $value($entry);
     }
 
-    if(is_array($column['value'])) {
-        $column['value'] = json_encode($column['value']);
+    $currencyCode = data_get($entry, 'currency');
+    if (! $currencyCode || ! config("amplify.constant.currency.{$currencyCode}")) {
+        $currencyCode = null;
     }
 
-    if(!empty($column['value'])) {
-        $column['text'] = $column['value'];
-    }
+    $text = is_numeric($value)
+        ? currency_format(value: $value, code: $currencyCode, withSymbol: true)
+        : ($column['default'] ?? '-');
 @endphp
 
 <span>
     @includeWhen(!empty($column['wrapper']), 'crud::columns.inc.wrapper_start')
-        USD
-        {{ currency_format(value: $column['text'], withSymbol: true) }}
+        {{ $text }}
     @includeWhen(!empty($column['wrapper']), 'crud::columns.inc.wrapper_end')
 </span>

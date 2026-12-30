@@ -254,6 +254,7 @@ export default {
             domLoaded: false,
             type: 'main',
             additionalUrlDraft: '',
+            fileManagerCloseBound: false,
         };
     },
     computed: {
@@ -507,11 +508,29 @@ export default {
             }
         },
 
+        ensureFileManagerContent() {
+            const left = this.$store.state.fm?.left;
+            if (!left) {
+                return;
+            }
+
+            const hasContent = (left.files && left.files.length) || (left.directories && left.directories.length);
+            if (hasContent) {
+                return;
+            }
+
+            if (left.selectedDisk) {
+                this.$store.dispatch('fm/left/refreshDirectory');
+                return;
+            }
+
+            this.$store.dispatch('fm/initializeApp');
+        },
+
         getImageBrowseModal() {
             setTimeout(() => {
                 let modal = document.querySelector('[data-target="#filemanagerModal"]');
                 modal?.click();
-                let modalDismisses = document.querySelectorAll('[data-dismiss="modal"]');
                 let modalShadeDefault = document.querySelector('.modal-backdrop.show');
                 modalShadeDefault ? modalShadeDefault.remove() : null;
 
@@ -521,14 +540,14 @@ export default {
                 this.$parent.modalShade = modalShade.outerHTML;
 
                 this.$store.state.fm.left.search = '';
-                modalDismisses.forEach((modalDismiss) => {
-                    modalDismiss.addEventListener('click', () => {
-                        this.$store.dispatch('fm/resetState');
-                        this.$store.dispatch('fm/initializeApp');
-                        this.$store.state.search = '';
+                this.ensureFileManagerContent();
+
+                if (!this.fileManagerCloseBound) {
+                    this.fileManagerCloseBound = true;
+                    document.querySelector('#filemanagerModal .close')?.addEventListener('click', () => {
                         this.$parent.modalShade = '';
                     });
-                });
+                }
 
                 this.$parent.modalBody = document.querySelector('#filemanagerModal .modal-body').innerHTML;
 

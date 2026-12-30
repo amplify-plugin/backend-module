@@ -13,9 +13,6 @@ export default {
    * @returns {Promise}
    */
   selectDirectory({ state, commit, dispatch, rootState }, { path, history }) {
-    // reset content
-    commit('setDirectoryContent', { directories: [], files: [] });
-
     // get content for the selected directory
     return GET.content(state.selectedDisk, path).then((response) => {
       if (response.data.result.status === 'success') {
@@ -35,6 +32,8 @@ export default {
           dispatch('fm/tree/showSubdirectories', path, { root: true });
         }
       }
+    }).catch(() => {
+      dispatch('refreshDirectory');
     });
   },
 

@@ -4,10 +4,13 @@ namespace Amplify\System\Backend\Http\Controllers\Admin;
 
 use Amplify\System\Abstracts\BackpackCustomCrudController;
 use Amplify\System\Backend\Http\Controllers\Admin\Charts\GoogleAnalytics\VisitsPerChannelChartController;
+use Amplify\System\Backend\Http\Controllers\Admin\Charts\GoogleAnalytics\VisitsPerCountryChartController;
 use Amplify\System\Backend\Models\SystemConfiguration;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\Widget;
 use Prologue\Alerts\Facades\Alert;
+use Spatie\Analytics\Facades\Analytics;
+use Spatie\Analytics\Period;
 
 /**
  * Class GoogleAnalyticsCrudController
@@ -44,46 +47,146 @@ class GoogleAnalyticsCrudController extends BackpackCustomCrudController
             return redirect()->intended(backpack_url('dashboard'));
         }
 
+        $this->data['tab'] = request('tab', 'overview');
+
+        $this->data['tabs'] = [
+            'overview' => 'Overview',
+            'traffic' => 'Traffic',
+            'pages' => 'Pages',
+            'Audience' => 'Audience',
+            'events' => 'Events',
+            'tag-manager' => 'Tag Manager'
+        ];
+
+        $this->loadTrafficWidgets();
+        $this->loadPagesWidgets();
+        $this->loadAudienceWidgets();
+        $this->loadEventsWidgets();
+        $this->loadTagManagerWidgets();
+        $this->loadOverviewWidgets();
+
+        $this->crud->setListView("backend::pages.analytics.google");
+    }
+
+    private function loadTagManagerWidgets()
+    {
+
+    }
+
+    private function loadEventsWidgets()
+    {
+
+    }
+
+    private function loadAudienceWidgets()
+    {
+
+    }
+
+    private function loadPagesWidgets()
+    {
         Widget::add([
             'type' => 'div',
             'class' => 'd-grid',
+            'section' => 'pages',
+            'content' => [
+                [
+                    'type' => 'alert',
+                    'class' => 'alert alert-info mb-4',
+                    'heading' => 'Visiting Pages',
+                    'content' => '<b>Most viewed pages</b> shows every page people looked at. <b>Landing pages</b> are the first page of a visit: the page that has to make a good first impression.',
+                    'wrapper' => ['class' => 'w-100'],
+                    'section' => 'pages',
+                ],
+                [
+                    'type' => 'table_from_ajax',
+                    'name' => 'most_viewed_pages',
+                    'section' => 'pages',
+                    'url' => backpack_url('charts/google-analytics/most-viewed-pages'),
+                    'wrapper' => ['class' => 'w-100'],
+                    'content' => [
+                        'header' => '<b>Most viewed pages</b>',
+                    ],
+                ],
+                [
+                    'type' => 'table_from_ajax',
+                    'name' => 'landing_pages',
+                    'section' => 'pages',
+                    'wrapper' => ['class' => 'w-100'],
+                    'url' => backpack_url('charts/google-analytics/landing-pages'),
+                    'content' => [
+                        'header' => '<b>Landing Pages</b>'
+                    ],
+                ]
+            ]
+        ]);
+    }
+
+    private function loadTrafficWidgets()
+    {
+        Widget::add([
+            'type' => 'div',
+            'class' => 'row',
             'section' => 'traffic',
             'content' => [
+                [
+                    'type' => 'alert',
+                    'class' => 'alert alert-info mb-4',
+                    'heading' => 'Visitors Traffic Sources',
+                    'content' => 'How people found the site. GA4 sorts every visit into a channel (a broad group like “Organic Search”) and records the exact source / medium (like “google / organic” or “newsletter / email”).',
+                    'wrapper' => ['class' => 'col-12'],
+                    'section' => 'traffic',
+                ],
                 [
                     'type' => 'chart',
                     'name' => 'visits_per_channel',
                     'section' => 'traffic',
                     'controller' => VisitsPerChannelChartController::class,
                     'class' => 'card',
-                    'wrapper' => ['class' => 'w-100'],
+                    'wrapper' => ['class' => 'col-md-6'],
                     'content' => [
                         'header' => '<b>Visits by channel</b>',
                     ],
                 ],
                 [
+                    'type' => 'chart',
+                    'name' => 'visits_per_country',
+                    'section' => 'traffic',
+                    'controller' => VisitsPerCountryChartController::class,
+                    'class' => 'card',
+                    'wrapper' => ['class' => 'col-md-6'],
+                    'content' => [
+                        'header' => '<b>Visits by country</b>',
+                    ],
+                ],
+                [
                     'type' => 'table_from_ajax',
+                    'name' => 'traffic_per_channel',
                     'class' => 'card',
                     'section' => 'traffic',
-                    'wrapper' => ['class' => 'w-100'],
-                    'url' => backpack_url('table-from-ajax'),
+                    'wrapper' => ['class' => 'col-12'],
+                    'url' => backpack_url('charts/google-analytics/traffics-per-channel'),
                     'content' => [
                         'header' => '<b>Channels</b>'
                     ],
                 ],
                 [
-                    'type' => 'chart',
-                    'name' => 'source_medium',
-                    'section' => 'traffic',
-                    'controller' => VisitsPerChannelChartController::class,
+                    'type' => 'table_from_ajax',
                     'class' => 'card',
-                    'wrapper' => ['class' => 'w-100'],
+                    'name' => 'source_traffic',
+                    'section' => 'traffic',
+                    'wrapper' => ['class' => 'col-12'],
+                    'url' => backpack_url('charts/google-analytics/source-traffic'),
                     'content' => [
-                        'header' => '<b>Source/medium</b>',
+                        'header' => '<b>Source / Medium</b>'
                     ],
                 ],
             ]
         ]);
+    }
 
-        $this->crud->setListView("backend::pages.analytics.google");
+    private function loadOverviewWidgets()
+    {
+
     }
 }

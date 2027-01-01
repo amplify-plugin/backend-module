@@ -152,10 +152,25 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
         Route::prefix('google-analytics')->name('google-analytics.')->group(function () {
             Route::get('visits-per-channel', 'Charts\GoogleAnalytics\VisitsPerChannelChartController@response')
                 ->name('visits-per-channel.index');
+
+            Route::get('visits-per-country', 'Charts\GoogleAnalytics\VisitsPerCountryChartController@response')
+                ->name('visits-per-country.index');
+
+            Route::get('traffics-per-channel', 'Charts\GoogleAnalytics\TrafficsPerChannelChartController@index')
+                ->name('traffics-per-channel.index');
+
+            Route::get('source-traffic', 'Charts\GoogleAnalytics\SourceTrafficChartController@index')
+                ->name('source-traffic.index');
+
+            Route::get('most-viewed-pages', 'Charts\GoogleAnalytics\MostViewedPagesChartController@index')
+                ->name('most-viewed-pages.index');
+
+            Route::get('landing-pages', 'Charts\GoogleAnalytics\LandingPagesChartController@index')
+                ->name('landing-pages.index');
+
         });
     });
-    Route::get('table-from-ajax', 'TableFromAjaxController@index')
-        ->name('table-from-ajax.index');
+
     Route::get('report/{id}/viewreport', 'ReportCrudController@viewReport')->name('admin.report.viewreport');
 
     Route::crud('country', 'CountryCrudController');

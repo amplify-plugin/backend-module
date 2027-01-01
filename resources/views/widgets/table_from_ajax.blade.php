@@ -1,3 +1,5 @@
+@php $id = "table_". Str::replace("-", "", Str::uuid()->toString()); @endphp
+
 @includeWhen(!empty($widget['wrapper']), backpack_view('widgets.inc.wrapper_start'))
 <div class="{{ $widget['class'] ?? 'card' }}">
     @if (isset($widget['content']['header']))
@@ -5,23 +7,35 @@
             <div class="card-title mb-0">{!! $widget['content']['header'] !!}</div>
         </div>
     @endif
-    <div class="card-body table-responsive">
-        <table class="table table-bordered table-striped table-hover table_from_ajax_table mb-0">
-            <thead class="table_from_ajax_head"></thead>
-            <tbody class="table_from_ajax_body"></tbody>
-            <tfoot class="table_from_ajax_foot"></tfoot>
-        </table>
+    <div class="card-body">
+        <div class="table-responsive-md">
+            <table class="table table-bordered table-striped table-hover mb-0" id="{{ $id }}">
+                <thead class="table_from_ajax_head"></thead>
+                <tbody class="table_from_ajax_body"></tbody>
+                <tfoot class="table_from_ajax_foot"></tfoot>
+            </table>
+        </div>
     </div>
 </div>
 
 @includeWhen(!empty($widget['wrapper']), backpack_view('widgets.inc.wrapper_end'))
 
 @push('after_scripts')
-    <script>
+            <script>
         jQuery(document).ready(function ($) {
+
+            if (window.{{ $id }}Initialized) {
+                return;
+            }
+
+            window.{{ $id }}Initialized = true;
+
             var url = '{{ $widget['url'] ?? '' }}';
-            var $table = $('.table_from_ajax_table');
+
+            var $table = $('#{{ $id }}');
+
             var $preloader = null;
+
             if (url.length > 0) {
                 $.ajax({
                     url: url,
@@ -68,7 +82,7 @@
                                     var $td = $('<td>');
 
                                     if (cell !== null && typeof cell === 'object') {
-                                        $td.text(cell.value || '');
+                                        $td.html(cell.value || '');
                                         if (cell.class) {
                                             $td.addClass(cell.class);
                                         }
@@ -76,7 +90,7 @@
                                             $td.attr('style', cell.style);
                                         }
                                     } else {
-                                        $td.text(cell);
+                                        $td.html(cell);
                                     }
 
                                     $tr.append($td);
@@ -100,7 +114,7 @@
                     error: function () {
                         $preloader.remove();
                         $('.table_from_ajax_body').append(
-                            $('<tr>').append($('<td colspan="100%" class="text-danger">').text('Failed to load table data.'))
+                            $('<tr>').append($('<td colspan="100%" class="text-danger text-center p-3">').text('Failed to load table data.'))
                         );
                     }
                 });

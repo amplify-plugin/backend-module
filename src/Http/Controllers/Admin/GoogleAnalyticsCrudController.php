@@ -75,16 +75,6 @@ class GoogleAnalyticsCrudController extends BackpackCustomCrudController
 
     private function loadEventsWidgets()
     {
-
-    }
-
-    private function loadAudienceWidgets()
-    {
-
-    }
-
-    private function loadPagesWidgets()
-    {
         Widget::add([
             'type' => 'div',
             'class' => 'd-grid',
@@ -118,6 +108,40 @@ class GoogleAnalyticsCrudController extends BackpackCustomCrudController
                         'header' => '<b>Landing Pages</b>'
                     ],
                 ]
+            ]
+        ]);
+    }
+
+    private function loadAudienceWidgets()
+    {
+
+    }
+
+    private function loadPagesWidgets()
+    {
+        Widget::add([
+            'type' => 'div',
+            'class' => 'd-grid',
+            'section' => 'events',
+            'content' => [
+                [
+                    'type' => 'alert',
+                    'class' => 'alert alert-info mb-4',
+                    'heading' => 'Events',
+                    'content' => 'GA4 records everything as an <b>event</b>: a page view, a scroll, a click, a purchase. Some are recorded automatically, others are sent by your site or by Tag Manager. Events you marked as <b>key events</b> are the results you care about.',
+                    'wrapper' => ['class' => 'w-100'],
+                    'section' => 'pages',
+                ],
+                [
+                    'type' => 'table_from_ajax',
+                    'name' => 'event_traffics',
+                    'section' => 'events',
+                    'url' => backpack_url('charts/google-analytics/event-traffic'),
+                    'wrapper' => ['class' => 'w-100'],
+                    'content' => [
+                        'header' => '<b>All events</b>',
+                    ],
+                ],
             ]
         ]);
     }

@@ -168,6 +168,9 @@ Route::group(['namespace' => 'Amplify\System\Backend\Http\Controllers\Admin'], f
             Route::get('landing-pages', 'Charts\GoogleAnalytics\LandingPagesChartController@index')
                 ->name('landing-pages.index');
 
+            Route::get('event-traffic', 'Charts\GoogleAnalytics\EventTrafficChartController@index')
+                ->name('event-traffic.index');
+
         });
     });
 
